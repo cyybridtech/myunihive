@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
-import { updateUserProfile, changeUserPassword, uploadImage } from '../api/api.js';
-import { User, Lock, Phone, GraduationCap, Shield, CheckCircle, AlertCircle, Save, KeyRound, ArrowLeft, Camera } from 'lucide-react';
+import { updateUserProfile, changeUserPassword, uploadImage, deleteUserAccount } from '../api/api.js';
+import { User, Lock, Phone, GraduationCap, Shield, CheckCircle, AlertCircle, Save, KeyRound, ArrowLeft, Camera, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export default function ProfilePage() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
   const { universities } = useApp();
   const navigate = useNavigate();
 
@@ -30,6 +30,12 @@ export default function ProfilePage() {
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordSuccess, setPasswordSuccess] = useState('');
   const [passwordError, setPasswordError] = useState('');
+
+  // Account deletion state
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -460,10 +466,105 @@ export default function ProfilePage() {
               </div>
             </div>
 
+            {/* Danger Zone: Delete Account */}
+            {user?.role !== 'admin' && (
+              <div className="bg-red-50/60 rounded-2xl border border-red-200 shadow-sm p-6">
+                <h3 className="text-sm font-bold text-red-900 mb-1.5 flex items-center gap-2">
+                  <Trash2 className="w-4 h-4 text-red-600" /> Delete Account
+                </h3>
+                <p className="text-xs text-red-700 leading-relaxed mb-4">
+                  Permanently remove your UniHive account, profile information, saved preferences, and personal data. This action cannot be undone.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteConfirmText('');
+                    setDeleteError('');
+                    setDeleteModalOpen(true);
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-300 font-semibold px-4 py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Request Account Deletion
+                </button>
+              </div>
+            )}
+
           </div>
         </div>
 
       </div>
+
+      {/* Delete Account Confirmation Modal */}
+      {deleteModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Delete Your Account?</h3>
+                <p className="text-xs text-gray-500">All personal data and bookings will be permanently erased.</p>
+              </div>
+            </div>
+
+            {deleteError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                Type <span className="font-mono font-bold text-red-600">DELETE</span> to confirm
+              </label>
+              <input
+                type="text"
+                value={deleteConfirmText}
+                onChange={e => setDeleteConfirmText(e.target.value)}
+                placeholder="DELETE"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm text-gray-800"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteModalOpen(false)}
+                disabled={deleteLoading}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleteLoading || deleteConfirmText.trim().toUpperCase() !== 'DELETE'}
+                onClick={async () => {
+                  setDeleteLoading(true);
+                  setDeleteError('');
+                  try {
+                    const res: any = await deleteUserAccount();
+                    if (res && res.status === 'success') {
+                      logout();
+                      navigate('/');
+                    } else {
+                      setDeleteError(res?.message || 'Failed to delete account');
+                    }
+                  } catch (err: any) {
+                    setDeleteError(err.message || 'Network error deleting account');
+                  } finally {
+                    setDeleteLoading(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white transition-colors cursor-pointer"
+              >
+                {deleteLoading ? 'Deleting...' : 'Permanently Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

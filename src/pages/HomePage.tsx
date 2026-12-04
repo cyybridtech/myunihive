@@ -337,7 +337,8 @@ export default function HomePage() {
                 <li><Link to="/hostels" className="hover:text-amber-400 transition-colors">Browse Hostels</Link></li>
                 <li><Link to="/register" className="hover:text-amber-400 transition-colors">Create Account</Link></li>
                 <li><Link to="/login" className="hover:text-amber-400 transition-colors">Sign In</Link></li>
-                <li><Link to="/terms" className="hover:text-amber-400 transition-colors">Terms &amp; Privacy Policy</Link></li>
+                <li><Link to="/terms" className="hover:text-amber-400 transition-colors">Terms &amp; Conditions</Link></li>
+                <li><Link to="/privacy" className="hover:text-amber-400 transition-colors">Privacy Policy &amp; Data Deletion</Link></li>
               </ul>
             </div>
             <div>

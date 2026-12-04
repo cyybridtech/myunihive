@@ -148,8 +148,83 @@ async function changePasswordHandler(req, res) {
     }
 }
 
+// POST /api/user/delete-account - Permanently delete user account and personal data
+async function deleteAccountHandler(req, res) {
+    const user_id = req.user_id;
+
+    if (!user_id) {
+        return res.status(401).json({ status: 'error', message: 'Authentication required' });
+    }
+
+    const pool = getPool();
+    const connection = await pool.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        const [users] = await connection.execute(
+            'SELECT id, role FROM users WHERE id = ?',
+            [user_id]
+        );
+
+        if (users.length === 0) {
+            await connection.rollback();
+            connection.release();
+            return res.status(404).json({ status: 'error', message: 'User not found' });
+        }
+
+        if (users[0].role === 'admin') {
+            await connection.rollback();
+            connection.release();
+            return res.status(403).json({
+                status: 'error',
+                message: 'Admin accounts cannot be deleted directly. Please transfer admin ownership first.'
+            });
+        }
+
+        // Unassign managed hostels so hostel listings remain intact without breaking references
+        await connection.execute('UPDATE hostels SET manager_id = NULL WHERE manager_id = ?', [String(user_id)]);
+
+        // Clean up user-scoped tables (ignore if any optional table is absent)
+        const cleanupQueries = [
+            ['DELETE FROM push_subscriptions WHERE user_id = ?', [user_id]],
+            ['DELETE FROM saved_cards WHERE user_id = ?', [user_id]],
+            ['DELETE FROM notifications WHERE user_id = ?', [user_id]],
+            ['DELETE FROM roommate_profiles WHERE user_id = ?', [user_id]],
+            ['DELETE FROM messages WHERE sender_id = ? OR receiver_id = ?', [user_id, user_id]],
+            ['DELETE FROM reviews WHERE user_id = ?', [user_id]],
+            ['DELETE FROM bookings WHERE user_id = ?', [user_id]]
+        ];
+
+        for (const [sql, params] of cleanupQueries) {
+            try {
+                await connection.execute(sql, params);
+            } catch (tableErr) {
+                if (tableErr.code !== 'ER_NO_SUCH_TABLE') {
+                    throw tableErr;
+                }
+            }
+        }
+
+        await connection.execute('DELETE FROM users WHERE id = ?', [user_id]);
+        await connection.commit();
+        connection.release();
+
+        return res.json({
+            status: 'success',
+            message: 'Your account and associated personal data have been permanently deleted.'
+        });
+    } catch (error) {
+        await connection.rollback();
+        connection.release();
+        console.error('Delete account error:', error);
+        return res.status(500).json({ status: 'error', message: 'Failed to delete account: ' + error.message });
+    }
+}
+
 module.exports = {
     userHandler,
     updateProfileHandler,
-    changePasswordHandler
+    changePasswordHandler,
+    deleteAccountHandler
 };

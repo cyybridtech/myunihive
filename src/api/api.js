@@ -487,6 +487,13 @@ export const changeUserPassword = async (passwordData) => {
   });
 };
 
+export const deleteUserAccount = async () => {
+  return fetchJson(`${BASE_URL}/user/delete-account`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' }
+  });
+};
+
 // ============ UNIVERSITY UPDATE API ============
 
 export const updateUniversity = async (id, uniData) => {
