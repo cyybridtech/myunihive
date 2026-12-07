@@ -49,6 +49,12 @@ export default function HostelDetailsPage() {
   const selectedRoomData = selectedRoom ? filteredRooms.find(r => r.id === selectedRoom) : undefined;
 
   const filteredHostelRooms = hostelRooms.filter(room => {
+    // Strictly hide opposite-gender rooms from logged-in students
+    if (!isManagerOrAdmin && (user?.gender === 'male' || user?.gender === 'female')) {
+      if (room.gender !== 'unisex' && room.gender !== user.gender) {
+        return false;
+      }
+    }
     if (roomGenderFilter === 'all') return true;
     if (roomGenderFilter === 'unisex') return room.gender === 'unisex';
     return room.gender === roomGenderFilter || room.gender === 'unisex';
@@ -688,9 +694,9 @@ export default function HostelDetailsPage() {
                 </div>
                 <div className="flex items-center gap-3 flex-wrap">
                   <select aria-label="Filter hostel rooms by gender" value={roomGenderFilter} onChange={e => setRoomGenderFilter(e.target.value as 'all' | 'male' | 'female' | 'unisex')} className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none">
-                    <option value="all">All rooms</option>
-                    <option value="male">Male &amp; Unisex</option>
-                    <option value="female">Female &amp; Unisex</option>
+                    <option value="all">{!isManagerOrAdmin && (user?.gender === 'male' || user?.gender === 'female') ? 'All eligible rooms' : 'All rooms'}</option>
+                    {(isManagerOrAdmin || !user?.gender || user.gender === 'male') && <option value="male">Male &amp; Unisex</option>}
+                    {(isManagerOrAdmin || !user?.gender || user.gender === 'female') && <option value="female">Female &amp; Unisex</option>}
                     <option value="unisex">Unisex / Mixed Only</option>
                   </select>
                   <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2 py-1">

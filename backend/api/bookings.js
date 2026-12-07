@@ -52,7 +52,7 @@ async function createBooking(req, res) {
 
         try {
             const [rooms] = await connection.execute(
-                'SELECT available, price, gender FROM rooms WHERE id = ? FOR UPDATE',
+                'SELECT available, price, gender, capacity FROM rooms WHERE id = ? FOR UPDATE',
                 [room_id]
             );
 
@@ -69,15 +69,39 @@ async function createBooking(req, res) {
             }
 
             const roomGender = (rooms[0].gender || 'unisex').toLowerCase();
-            if (roomGender !== 'unisex') {
-                const [userRows] = await connection.execute('SELECT gender FROM users WHERE id = ?', [user_id]);
-                const userGender = userRows[0]?.gender ? String(userRows[0].gender).toLowerCase() : null;
-                if (userGender && userGender !== roomGender) {
+            const roomCapacity = Number(rooms[0].capacity || 1);
+            const [userRows] = await connection.execute('SELECT gender FROM users WHERE id = ?', [user_id]);
+            const userGender = userRows[0]?.gender ? String(userRows[0].gender).toLowerCase() : null;
+
+            if (roomGender !== 'unisex' && userGender && userGender !== roomGender) {
+                await connection.rollback();
+                connection.release();
+                return res.status(403).json({
+                    status: 'error',
+                    message: `This room is designated for ${roomGender} students only. Your account profile is set to ${userGender}.`
+                });
+            }
+
+            // Prevent mixed-gender co-occupancy in shared (multi-bed) rooms even if marked unisex
+            if (roomGender === 'unisex' && roomCapacity > 1 && userGender) {
+                const [conflictRows] = await connection.execute(
+                    `SELECT u.gender
+                     FROM bookings b
+                     JOIN users u ON b.user_id = u.id
+                     WHERE b.room_id = ?
+                       AND b.status IN ('pending', 'approved', 'completed')
+                       AND u.gender IS NOT NULL
+                       AND LOWER(u.gender) != ?
+                     LIMIT 1`,
+                    [room_id, userGender]
+                );
+                if (conflictRows.length > 0) {
+                    const existingGender = String(conflictRows[0].gender).toLowerCase();
                     await connection.rollback();
                     connection.release();
                     return res.status(403).json({
                         status: 'error',
-                        message: `This room is designated for ${roomGender} students only. Your account profile is set to ${userGender}.`
+                        message: `This shared room is already reserved for ${existingGender} students and cannot be booked by a ${userGender} student.`
                     });
                 }
             }
