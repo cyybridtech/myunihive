@@ -6,6 +6,7 @@ import { updateMetaTags, injectJsonLd } from '../utils/seo';
 
 import { getPlatformStats } from '../api/api.js';
 import { optimizeImageUrl } from '../utils/imageOptimizer';
+import { SplitTextReveal, CountUpNumber, SpotlightCard, ScrollReveal } from '../components/AnimatedBits';
 
 export default function HomePage() {
   const { hostels, universities, reviews, selectedUniversity, setSelectedUniversity } = useApp();
@@ -112,30 +113,46 @@ export default function HomePage() {
       {/* Hero */}
       <section className="relative bg-gradient-to-br from-amber-600 via-amber-500 to-orange-500 overflow-hidden">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=1920&q=40')] bg-cover bg-center opacity-15"></div>
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-900/60 via-amber-800/40 to-orange-700/50"></div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
+        <div className="absolute inset-0 bg-gradient-to-br from-amber-950/70 via-amber-800/45 to-orange-700/55"></div>
+        {/* Subtle ambient grid pattern */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-15"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
+            backgroundSize: '28px 28px',
+          }}
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
           <div className="text-center max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm rounded-full px-4 py-1.5 mb-6">
+            <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 mb-6 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <Shield className="w-4 h-4 text-amber-200" />
-              <span className="text-sm text-amber-100 font-medium">100% Verified Hostels Only</span>
+              <span className="text-sm text-amber-50 font-medium">100% Verified Hostels Only</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-6">
-              Find Your Perfect<br />
-              <span className="text-amber-200">Student Hostel in Ghana</span>
+            <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight tracking-tight mb-6">
+              <SplitTextReveal text="Find Your Perfect" />
+              <br />
+              <SplitTextReveal
+                text="Student Hostel in Ghana"
+                delay={220}
+                className="text-amber-200"
+              />
             </h1>
-            <p className="text-lg md:text-xl text-amber-100 mb-10 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg md:text-xl text-amber-100/95 mb-10 max-w-2xl mx-auto leading-relaxed">
               UNIHIVE helps students book affordable, verified hostels in Ghana near University of Ghana, KNUST, UCC and other major campuses. No scams, no surprises — just trusted accommodation.
             </p>
 
-            <div className="bg-white rounded-2xl shadow-2xl p-3 max-w-2xl mx-auto">
-              <div className="flex flex-col sm:flex-row gap-3">
+            <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl shadow-amber-950/25 p-2.5 max-w-2xl mx-auto border border-white/50">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <div className="flex-1 relative">
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-amber-500" />
                   <select
                     aria-label="Select university"
                     value={searchUni}
                     onChange={e => setSearchUni(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3.5 bg-gray-50 rounded-xl text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 appearance-none cursor-pointer"
+                    className="w-full pl-11 pr-4 py-3.5 bg-gray-50 hover:bg-gray-100/80 rounded-xl text-gray-800 font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 appearance-none cursor-pointer transition-colors"
                   >
                     <option value="all">All Universities ({hostels.length} hostels)</option>
                     {universities.map(u => (
@@ -143,7 +160,10 @@ export default function HomePage() {
                     ))}
                   </select>
                 </div>
-                <button onClick={handleSearch} className="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/30 hover:shadow-amber-600/40">
+                <button
+                  onClick={handleSearch}
+                  className="bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white px-8 py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/30 hover:shadow-amber-600/40 cursor-pointer"
+                >
                   <Search className="w-5 h-5" /> Search Hostels
                 </button>
               </div>
@@ -159,86 +179,106 @@ export default function HomePage() {
               { icon: Award, label: 'Universities', value: stats.universities },
               { icon: CreditCard, label: 'Bookings Made', value: stats.bookings },
             ].map(s => (
-              <div key={s.label} className="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+              <SpotlightCard
+                key={s.label}
+                spotlightColor="rgba(255, 255, 255, 0.18)"
+                className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center transition-transform duration-300 hover:-translate-y-0.5"
+              >
                 <s.icon className="w-6 h-6 text-amber-200 mx-auto mb-2" />
-                <p className="text-2xl font-bold text-white">{s.value}</p>
-                <p className="text-xs text-amber-200">{s.label}</p>
-              </div>
+                <p className="text-2xl font-extrabold text-white tracking-tight">
+                  <CountUpNumber value={s.value} />
+                </p>
+                <p className="text-xs text-amber-100/90 font-medium">{s.label}</p>
+              </SpotlightCard>
             ))}
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-20 bg-gray-50/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">How UniHive Works</h2>
+            <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-600 bg-amber-50 border border-amber-200/70 px-3 py-1 rounded-full mb-3">
+              Simple 4-Step Process
+            </span>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-4">How UniHive Works</h2>
             <p className="text-gray-500 max-w-2xl mx-auto">Book your perfect hostel in 4 simple steps. Our team verifies every listing so you can book with confidence.</p>
           </div>
-          <div className="grid md:grid-cols-4 gap-8">
+          <ScrollReveal className="grid md:grid-cols-4 gap-6">
             {[
               { step: '01', icon: Search, title: 'Search', desc: 'Select your university and browse verified hostels nearby' },
               { step: '02', icon: Building2, title: 'Compare', desc: 'View photos, facilities, prices and read student reviews' },
               { step: '03', icon: CreditCard, title: 'Book & Pay', desc: 'Select a room and pay a small reservation fee to secure it' },
               { step: '04', icon: CheckCircle, title: 'Move In', desc: 'Get your booking confirmed and move into your new home' },
             ].map((item, i) => (
-              <div key={i} className="relative text-center group">
-                <div className="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:bg-amber-500 transition-colors duration-300">
-                  <item.icon className="w-7 h-7 text-amber-600 group-hover:text-white transition-colors duration-300" />
+              <SpotlightCard
+                key={i}
+                className="reveal-item opacity-0 bg-white rounded-2xl p-6 border border-gray-200/70 shadow-sm hover:shadow-md transition-all duration-300 text-center group"
+              >
+                <div className="w-14 h-14 bg-amber-50 border border-amber-100 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:bg-amber-500 group-hover:scale-105 transition-all duration-300">
+                  <item.icon className="w-6 h-6 text-amber-600 group-hover:text-white transition-colors duration-300" />
                 </div>
-                <span className="text-xs font-bold text-amber-500 tracking-wider mb-2 block">STEP {item.step}</span>
+                <span className="text-[11px] font-bold text-amber-600 tracking-widest mb-1.5 block">STEP {item.step}</span>
                 <h3 className="text-lg font-bold text-gray-900 mb-2">{item.title}</h3>
                 <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
-                {i < 3 && <ChevronRight className="hidden md:block absolute top-8 -right-4 w-6 h-6 text-amber-300" />}
-              </div>
+                {i < 3 && <ChevronRight className="hidden md:block absolute top-10 -right-3 w-5 h-5 text-amber-300" />}
+              </SpotlightCard>
             ))}
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* Featured Hostels */}
-      <section className="py-20">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-10">
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Featured Hostels</h2>
+              <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-600 mb-2">
+                Handpicked Near Campus
+              </span>
+              <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-2">Featured Hostels</h2>
               <p className="text-gray-500">Top-rated verified hostels picked by our team</p>
             </div>
-            <Link to="/hostels?university=all" className="hidden md:flex items-center gap-1 text-amber-600 hover:text-amber-700 font-semibold text-sm">
+            <Link to="/hostels?university=all" className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 font-semibold text-sm transition-colors">
               View All <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <ScrollReveal triggerKey={featuredHostels.length} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredHostels.map(hostel => {
               const uni = universities.find(u => u.id === hostel.universityId);
               return (
-                <Link to={`/hostels/${hostel.id}`} key={hostel.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
-                  <div className="relative h-48 overflow-hidden">
-                    <img src={optimizeImageUrl(hostel.mainImage, 600)} alt={hostel.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                    {hostel.verified && (
-                      <div className="absolute top-3 left-3 bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3" /> Verified
+                <SpotlightCard
+                  key={hostel.id}
+                  className="reveal-item opacity-0 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
+                >
+                  <Link to={`/hostels/${hostel.id}`} className="block">
+                    <div className="relative h-48 overflow-hidden">
+                      <img src={optimizeImageUrl(hostel.mainImage, 600)} alt={hostel.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                      {hostel.verified && (
+                        <div className="absolute top-3 left-3 bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                          <CheckCircle className="w-3 h-3" /> Verified
+                        </div>
+                      )}
+                      <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                        <Star className="w-3 h-3 text-amber-500 fill-amber-500" /> {hostel.rating}
                       </div>
-                    )}
-                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
-                      <Star className="w-3 h-3 text-amber-500 fill-amber-500" /> {hostel.rating}
                     </div>
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-bold text-gray-900 mb-1 truncate">{hostel.name}</h3>
-                    <p className="text-xs text-gray-500 flex items-center gap-1 mb-2">
-                      <MapPin className="w-3 h-3" /> {hostel.distanceFromCampus} from {uni?.name?.split(' ').slice(0, 3).join(' ')}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-amber-600 font-bold text-sm">{hostel.priceRange}</span>
-                      <span className="text-xs text-gray-400">{hostel.reviewCount} reviews</span>
+                    <div className="p-4">
+                      <h3 className="font-bold text-gray-900 mb-1 truncate">{hostel.name}</h3>
+                      <p className="text-xs text-gray-500 flex items-center gap-1 mb-3">
+                        <MapPin className="w-3 h-3 text-amber-500 shrink-0" /> {hostel.distanceFromCampus} from {uni?.name?.split(' ').slice(0, 3).join(' ')}
+                      </p>
+                      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                        <span className="text-amber-600 font-bold text-sm">{hostel.priceRange}</span>
+                        <span className="text-xs text-gray-400">{hostel.reviewCount} reviews</span>
+                      </div>
                     </div>
-                  </div>
-                </Link>
+                  </Link>
+                </SpotlightCard>
               );
             })}
-          </div>
+          </ScrollReveal>
           <div className="text-center mt-8 md:hidden">
             <Link to="/hostels?university=all" className="inline-flex items-center gap-1 text-amber-600 font-semibold">View All Hostels <ChevronRight className="w-4 h-4" /></Link>
           </div>
@@ -246,27 +286,34 @@ export default function HomePage() {
       </section>
 
       {/* Why UniHive */}
-      <section className="py-20 bg-gray-900">
+      <section className="py-20 bg-gray-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Why Students Trust UniHive</h2>
+            <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full mb-3">
+              Built for Safety
+            </span>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-4">Why Students Trust UniHive</h2>
             <p className="text-gray-400 max-w-2xl mx-auto">We&apos;re not just a listing platform — we physically verify every hostel before it goes live.</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-8">
+          <ScrollReveal className="grid md:grid-cols-3 gap-6">
             {[
               { icon: Shield, title: 'Physically Verified', desc: 'Every hostel is personally inspected by our team. We check safety, facilities, and living conditions before listing.' },
               { icon: CreditCard, title: 'Secure Payments', desc: 'Pay only a small reservation fee to secure your room. Full payment is made directly to the hostel upon move-in.' },
               { icon: MessageCircle, title: 'Direct Communication', desc: 'Chat directly with hostel managers through our platform. Get answers to your questions before booking.' },
             ].map((item, i) => (
-              <div key={i} className="bg-gray-800 rounded-2xl p-8 border border-gray-700 hover:border-amber-500/50 transition-colors">
-                <div className="w-12 h-12 bg-amber-500/20 rounded-xl flex items-center justify-center mb-5">
+              <SpotlightCard
+                key={i}
+                spotlightColor="rgba(245, 158, 11, 0.16)"
+                className="reveal-item opacity-0 bg-gray-900/90 rounded-2xl p-8 border border-gray-800 hover:border-amber-500/40 transition-colors"
+              >
+                <div className="w-12 h-12 bg-amber-500/15 border border-amber-500/20 rounded-xl flex items-center justify-center mb-5">
                   <item.icon className="w-6 h-6 text-amber-400" />
                 </div>
                 <h3 className="text-lg font-bold text-white mb-3">{item.title}</h3>
                 <p className="text-gray-400 text-sm leading-relaxed">{item.desc}</p>
-              </div>
+              </SpotlightCard>
             ))}
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
