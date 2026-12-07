@@ -506,14 +506,20 @@ export default function ManagerDashboard() {
             </div>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-1 overflow-x-auto pb-px">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {tabs.map(tab => (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id ? 'border-amber-500 text-amber-400' : 'border-transparent text-gray-400 hover:text-gray-200'}`}>
-                {tab.label}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'bg-amber-500 text-gray-950 font-semibold shadow-sm'
+                    : 'bg-white/10 text-gray-300 hover:bg-white/15 hover:text-white'
+                }`}>
+                <span>{tab.label}</span>
                 {tab.id === 'notifications' && managerNotifications.filter(n => !n.read).length > 0 && (
-                  <span className="bg-red-500 text-white text-xs rounded-full px-1.5 min-w-[18px] text-center">
+                  <span className={`text-[10px] font-bold rounded-full px-1.5 min-w-[18px] text-center ${
+                    activeTab === tab.id ? 'bg-gray-950 text-amber-400' : 'bg-red-500 text-white'
+                  }`}>
                     {managerNotifications.filter(n => !n.read).length}
                   </span>
                 )}

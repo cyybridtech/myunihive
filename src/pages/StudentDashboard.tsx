@@ -305,20 +305,25 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-1 overflow-x-auto pb-px">
+        {/* Tab Navigation - Static Wrapped Pills */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {tabs.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id ? 'border-amber-500 text-amber-600' : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'bg-amber-500 text-white font-semibold shadow-sm'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                }`}
               >
-                <tab.icon className="w-4 h-4" />
-                {tab.label}
+                <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>{tab.label}</span>
                 {tab.id === 'notifications' && userNotifications.filter(n => !n.read).length > 0 && (
-                  <span className="bg-red-500 text-white text-xs rounded-full px-1.5 min-w-[18px] text-center">
+                  <span className={`text-[10px] font-bold rounded-full px-1.5 min-w-[18px] text-center ${
+                    activeTab === tab.id ? 'bg-white text-amber-600' : 'bg-red-500 text-white'
+                  }`}>
                     {userNotifications.filter(n => !n.read).length}
                   </span>
                 )}

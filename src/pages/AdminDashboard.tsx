@@ -550,27 +550,32 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-          <div className="flex gap-2 overflow-x-auto pb-px scrollbar-none">
+        {/* Tab Navigation - Static Wrapped Pills */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 pb-4">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {tabs.map(tab => (
               <button 
                 key={tab.id} 
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   activeTab === tab.id 
-                    ? 'border-amber-500 text-amber-400 font-semibold' 
-                    : 'border-transparent text-gray-400 hover:text-gray-200'
+                    ? 'bg-amber-500 text-gray-950 font-semibold shadow-sm' 
+                    : 'bg-white/10 text-gray-300 hover:bg-white/15 hover:text-white'
                 }`}
               >
-                <tab.icon className="w-4 h-4" /> {tab.label}
+                <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>{tab.label}</span>
                 {tab.id === 'bookings' && pendingBookings > 0 && (
-                  <span className="bg-red-500 text-white text-[11px] font-bold rounded-full px-1.5 py-0.2 min-w-[18px] text-center">
+                  <span className={`text-[10px] font-bold rounded-full px-1.5 py-0.2 min-w-[18px] text-center ${
+                    activeTab === tab.id ? 'bg-gray-950 text-amber-400' : 'bg-red-500 text-white'
+                  }`}>
                     {pendingBookings}
                   </span>
                 )}
                 {tab.id === 'notifications' && unreadCount > 0 && (
-                  <span className="bg-amber-500 text-gray-900 text-[11px] font-bold rounded-full px-1.5 py-0.2 min-w-[18px] text-center">
+                  <span className={`text-[10px] font-bold rounded-full px-1.5 py-0.2 min-w-[18px] text-center ${
+                    activeTab === tab.id ? 'bg-gray-950 text-amber-400' : 'bg-amber-500 text-gray-900'
+                  }`}>
                     {unreadCount}
                   </span>
                 )}
