@@ -75,22 +75,22 @@ export default function HomePage() {
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://unihivegh.com/#website",
-          "url": "https://unihivegh.com/",
+          "@id": "https://www.myunihive.com/#website",
+          "url": "https://www.myunihive.com/",
           "name": "UNIHIVE",
           "description": "Student Hostel Booking & Accommodation Platform in Ghana",
           "publisher": {
-            "@id": "https://unihivegh.com/#organization"
+            "@id": "https://www.myunihive.com/#organization"
           }
         },
         {
           "@type": "Organization",
-          "@id": "https://unihivegh.com/#organization",
+          "@id": "https://www.myunihive.com/#organization",
           "name": "UNIHIVE",
-          "url": "https://unihivegh.com/",
+          "url": "https://www.myunihive.com/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://unihivegh.com/icons/icon-192.png"
+            "url": "https://www.myunihive.com/icons/icon-192.png"
           },
           "contactPoint": {
             "@type": "ContactPoint",

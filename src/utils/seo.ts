@@ -18,7 +18,7 @@ export interface MetaConfig {
  */
 export function updateMetaTags(config: MetaConfig) {
   try {
-    const siteUrl = "https://unihivegh.com";
+    const siteUrl = "https://www.myunihive.com";
     const defaultImage = "/icons/icon-192.png";
 
     // 1. Update document title

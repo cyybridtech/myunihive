@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /manager
+Disallow: /dashboard
+Disallow: /debug
+Disallow: /api/
 
-Sitemap: https://unihivegh.com/sitemap.xml
+Sitemap: https://www.myunihive.com/sitemap.xml

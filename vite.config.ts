@@ -19,10 +19,10 @@ export default defineConfig({
       dynamicRoutes: [
         "/",
         "/hostels",
-        "/about",
-        "/contact",
         "/login",
-        "/register"
+        "/register",
+        "/terms",
+        "/privacy"
       ],
     }),
     VitePWA({
