@@ -52,7 +52,7 @@ async function createBooking(req, res) {
 
         try {
             const [rooms] = await connection.execute(
-                'SELECT available, price FROM rooms WHERE id = ? FOR UPDATE',
+                'SELECT available, price, gender FROM rooms WHERE id = ? FOR UPDATE',
                 [room_id]
             );
 
@@ -66,6 +66,20 @@ async function createBooking(req, res) {
                 await connection.rollback();
                 connection.release();
                 return res.status(400).json({ status: 'error', message: 'Sorry, this room has just been booked by someone else.' });
+            }
+
+            const roomGender = (rooms[0].gender || 'unisex').toLowerCase();
+            if (roomGender !== 'unisex') {
+                const [userRows] = await connection.execute('SELECT gender FROM users WHERE id = ?', [user_id]);
+                const userGender = userRows[0]?.gender ? String(userRows[0].gender).toLowerCase() : null;
+                if (userGender && userGender !== roomGender) {
+                    await connection.rollback();
+                    connection.release();
+                    return res.status(403).json({
+                        status: 'error',
+                        message: `This room is designated for ${roomGender} students only. Your account profile is set to ${userGender}.`
+                    });
+                }
             }
 
             const [hostels] = await connection.execute(

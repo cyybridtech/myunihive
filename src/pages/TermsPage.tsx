@@ -194,8 +194,18 @@ export default function TermsPage() {
                   <h2>Roommate Finder &amp; In-App Communications</h2>
                 </div>
                 <p>
-                  The Roommate Finder feature matches students based on voluntary algorithmic survey answers (lifestyle, study habits, campus proximity, budget).
+                  The Roommate Finder feature matches students with peers of the same registered gender based on voluntary algorithmic survey answers (lifestyle, study habits, campus proximity, budget).
                 </p>
+                <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-amber-950 text-xs sm:text-sm space-y-2">
+                  <div className="font-bold flex items-center gap-2 text-amber-900">
+                    <Shield className="w-4 h-4" /> Gender &amp; Room Allocation Policy:
+                  </div>
+                  <ul className="list-disc list-inside space-y-1.5 pl-1">
+                    <li><strong>Single-Gender Rooms:</strong> Rooms marked <em>Male</em> or <em>Female</em> are strictly restricted to students whose registered account gender matches that room designation.</li>
+                    <li><strong>Unisex / Mixed Rooms:</strong> Rooms marked <em>Unisex</em> are open to eligible students regardless of gender, subject to the individual hostel&apos;s house rules.</li>
+                    <li><strong>Accurate Gender Representation:</strong> You must accurately state your gender during registration and in your profile. Misrepresenting your gender to book a gender-restricted room or access Roommate Finder matches violates these Terms and may result in immediate booking cancellation or account suspension.</li>
+                  </ul>
+                </div>
                 <div className="p-4 bg-red-50 border border-red-200 rounded-2xl text-red-950 text-xs sm:text-sm space-y-2">
                   <div className="font-bold flex items-center gap-2 text-red-800">
                     <Shield className="w-4 h-4" /> Personal Safety &amp; Non-Liability for Cohabitation:

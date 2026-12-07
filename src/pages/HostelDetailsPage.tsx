@@ -29,7 +29,9 @@ export default function HostelDetailsPage() {
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [reviewRating, setReviewRating] = useState(5);
-  const [roomGenderFilter, setRoomGenderFilter] = useState<'all' | 'male' | 'female'>(user?.gender || 'all');
+  const [roomGenderFilter, setRoomGenderFilter] = useState<'all' | 'male' | 'female' | 'unisex'>(
+    user?.gender === 'male' || user?.gender === 'female' ? user.gender : 'all'
+  );
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [reviewComment, setReviewComment] = useState('');
   const [isAnonymousReview, setIsAnonymousReview] = useState(false);
@@ -48,7 +50,8 @@ export default function HostelDetailsPage() {
 
   const filteredHostelRooms = hostelRooms.filter(room => {
     if (roomGenderFilter === 'all') return true;
-    return room.gender === roomGenderFilter;
+    if (roomGenderFilter === 'unisex') return room.gender === 'unisex';
+    return room.gender === roomGenderFilter || room.gender === 'unisex';
   });
   const hiddenRoomCount = hostelRooms.length - filteredHostelRooms.length;
 
@@ -684,10 +687,11 @@ export default function HostelDetailsPage() {
                   )}
                 </div>
                 <div className="flex items-center gap-3 flex-wrap">
-                  <select aria-label="Filter hostel rooms by gender" value={roomGenderFilter} onChange={e => setRoomGenderFilter(e.target.value as 'all' | 'male' | 'female')} className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                  <select aria-label="Filter hostel rooms by gender" value={roomGenderFilter} onChange={e => setRoomGenderFilter(e.target.value as 'all' | 'male' | 'female' | 'unisex')} className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none">
                     <option value="all">All rooms</option>
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
+                    <option value="male">Male &amp; Unisex</option>
+                    <option value="female">Female &amp; Unisex</option>
+                    <option value="unisex">Unisex / Mixed Only</option>
                   </select>
                   <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2 py-1">
                     <button type="button" onClick={() => setViewMode('grid')} className={`px-3 py-2 rounded-lg text-sm font-semibold ${viewMode === 'grid' ? 'bg-amber-500 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>Grid</button>

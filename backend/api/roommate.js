@@ -105,15 +105,19 @@ async function getMatches(req, res) {
             return res.json({ status: 'success', setupRequired: true, matches: [] });
         }
 
-        // 2. Fetch other roommate profiles (same university if specified, or all student peers)
+        // 2. Fetch other roommate profiles (same university if specified, and same gender)
         let query = `
-            SELECT p.*, u.full_name, u.avatar, u.email, u.phone, u.role, u.university_id as other_university_id, uni.name as university_name
+            SELECT p.*, u.full_name, u.avatar, u.email, u.phone, u.role, u.gender as other_gender, u.university_id as other_university_id, uni.name as university_name
             FROM roommate_profiles p
             JOIN users u ON p.user_id = u.id
             LEFT JOIN universities uni ON u.university_id = uni.id
             WHERE u.id != ? AND u.role = 'student'
         `;
         const params = [user_id];
+        if (userProfile.user_gender === 'male' || userProfile.user_gender === 'female') {
+            query += ` AND u.gender = ?`;
+            params.push(userProfile.user_gender);
+        }
         if (userUniversityId) {
             query += ` AND (u.university_id = ? OR u.university_id IS NULL)`;
             params.push(userUniversityId);

@@ -376,11 +376,30 @@ export default function RoomDetailsPage() {
                 <p className="font-semibold text-gray-900">{university?.name || 'N/A'}</p>
               </div>
             </div>
-            {bookingError && (
-              <div className="rounded-3xl bg-red-50 border border-red-100 p-4 text-sm text-red-700">{bookingError}</div>
+            {user?.gender && room.gender !== 'unisex' && user.gender !== room.gender && (
+              <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-900 mb-4">
+                <strong>Gender Restriction:</strong> This room is designated for <span className="capitalize font-semibold">{room.gender}</span> students only. Your profile gender is set to <span className="capitalize font-semibold">{user.gender}</span>.
+              </div>
             )}
-            <button onClick={handleBookRoom} disabled={!room.available || bookingState === 'processing'} className={`w-full rounded-3xl py-4 text-sm font-bold transition ${room.available ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-gray-200 text-gray-500 cursor-not-allowed'}`}>
-              {bookingState === 'processing' ? 'Processing...' : room.available ? 'Book this room' : 'Room unavailable'}
+            {bookingError && (
+              <div className="rounded-3xl bg-red-50 border border-red-100 p-4 text-sm text-red-700 mb-4">{bookingError}</div>
+            )}
+            <button
+              onClick={handleBookRoom}
+              disabled={!room.available || bookingState === 'processing' || Boolean(user?.gender && room.gender !== 'unisex' && user.gender !== room.gender)}
+              className={`w-full rounded-3xl py-4 text-sm font-bold transition ${
+                room.available && !(user?.gender && room.gender !== 'unisex' && user.gender !== room.gender)
+                  ? 'bg-amber-500 text-white hover:bg-amber-600 cursor-pointer'
+                  : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+              }`}
+            >
+              {bookingState === 'processing'
+                ? 'Processing...'
+                : user?.gender && room.gender !== 'unisex' && user.gender !== room.gender
+                ? `${room.gender.charAt(0).toUpperCase() + room.gender.slice(1)} Students Only`
+                : room.available
+                ? 'Book this room'
+                : 'Room unavailable'}
             </button>
             <p className="text-xs text-gray-500 mt-3">Bookings are secured with Paystack. Keep your student ID ready if requested.</p>
           </div>
