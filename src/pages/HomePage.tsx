@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Shield, Star, MapPin, CreditCard, MessageCircle, ChevronRight, CheckCircle, Users, Building2, Award, Hexagon } from 'lucide-react';
+import { Search, Shield, Star, MapPin, CreditCard, MessageCircle, ChevronRight, CheckCircle, Building2, Award, Hexagon } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { updateMetaTags, injectJsonLd } from '../utils/seo';
 
@@ -172,12 +172,10 @@ export default function HomePage() {
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto">
             {[
-              { icon: Users, label: 'Happy Students', value: stats.students },
               { icon: Building2, label: 'Verified Hostels', value: stats.hostels },
               { icon: Award, label: 'Universities', value: stats.universities },
-              { icon: CreditCard, label: 'Bookings Made', value: stats.bookings },
             ].map(s => (
               <SpotlightCard
                 key={s.label}
