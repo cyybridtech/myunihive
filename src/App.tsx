@@ -1,29 +1,30 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
-import HostelListingPage from './pages/HostelListingPage';
-import HostelDetailsPage from './pages/HostelDetailsPage';
-import RoomDetailsPage from './pages/RoomDetailsPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import TermsPage from './pages/TermsPage';
-import PrivacyPage from './pages/PrivacyPage';
-import StudentDashboard from './pages/StudentDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import ManagerDashboard from './pages/ManagerDashboard';
-import DebugPage from './pages/DebugPage';
-import MessagesPage from './pages/MessagesPage';
-import AddHostelPage from './pages/AddHostelPage';
-import AddRoomPage from './pages/AddRoomPage';
 import ProtectedRoute from './components/ProtectedRoute';
-import { useEffect, type ReactNode } from 'react';
 import InstallPWA from './components/InstallPWA';
-import RoommateFinderPage from './pages/RoommateFinderPage';
 import MaintenancePage from './pages/MaintenancePage';
-import ProfilePage from './pages/ProfilePage';
+
+const HostelListingPage = lazy(() => import('./pages/HostelListingPage'));
+const HostelDetailsPage = lazy(() => import('./pages/HostelDetailsPage'));
+const RoomDetailsPage = lazy(() => import('./pages/RoomDetailsPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const ManagerDashboard = lazy(() => import('./pages/ManagerDashboard'));
+const DebugPage = lazy(() => import('./pages/DebugPage'));
+const MessagesPage = lazy(() => import('./pages/MessagesPage'));
+const AddHostelPage = lazy(() => import('./pages/AddHostelPage'));
+const AddRoomPage = lazy(() => import('./pages/AddRoomPage'));
+const RoommateFinderPage = lazy(() => import('./pages/RoommateFinderPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 
 // 🚧 Set to true for live under-development / maintenance mode
 const MAINTENANCE_MODE = false;
@@ -99,6 +100,11 @@ function AppLayout() {
       <ScrollToTop />
       <InstallPWA />
 
+      <Suspense fallback={
+        <div className="min-h-[60vh] flex items-center justify-center">
+          <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      }>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/homepage" element={<HomePage />} />
@@ -209,6 +215,7 @@ function AppLayout() {
           }
         />
       </Routes>
+      </Suspense>
     </div>
   );
 }

@@ -20,6 +20,8 @@ async function approveBookingHandler(req, res) {
         return res.status(401).json({ status: 'error', message: 'Authentication required' });
     }
 
+    const pool = getPool();
+
     let isManagerRole = user_role === 'manager' || user_role === 'hostel_manager';
     if (!isManagerRole && user_role !== 'admin') {
         const [hostelCheck] = await pool.execute('SELECT COUNT(*) as count FROM hostels WHERE manager_id = ?', [user_id]);
@@ -39,8 +41,6 @@ async function approveBookingHandler(req, res) {
     if (isManagerRole && status !== 'completed') {
         return res.status(403).json({ status: 'error', message: 'Hostel manager can only confirm completed bookings' });
     }
-
-    const pool = getPool();
 
     try {
         // Check manager's permission for this booking

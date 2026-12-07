@@ -32,7 +32,7 @@ async function chargeCardHandler(req, res) {
                 `SELECT b.id, b.total_price, b.payment_status, b.room_id, b.hostel_id, b.paystack_reference,
                         u.email as user_email, u.full_name,
                         r.room_number, r.type as room_type, r.capacity, r.manual_occupancy,
-                        h.name as hostel_name, h.subaccount_code, h.manager_id
+                        h.name as hostel_name, h.subaccount_code, h.platform_fee, h.manager_id
                  FROM bookings b
                  JOIN users u ON b.user_id = u.id
                  JOIN rooms r ON b.room_id = r.id
@@ -64,6 +64,8 @@ async function chargeCardHandler(req, res) {
         const reference = booking.paystack_reference || `UNH-RECHARGE-${booking_id}-${Date.now()}`;
         const amountInPesewas = Math.round(Number(booking.total_price) * 100);
 
+        const platformFeePesewas = Math.round((parseFloat(booking.platform_fee) || 0) * 100);
+
         // Charge the authorization via Paystack API
         const chargePayload = JSON.stringify({
             authorization_code: card.authorization_code,
@@ -71,7 +73,11 @@ async function chargeCardHandler(req, res) {
             amount: amountInPesewas,
             currency: 'GHS',
             reference,
-            ...(booking.subaccount_code ? { subaccount: booking.subaccount_code } : {})
+            ...(booking.subaccount_code ? {
+                subaccount: booking.subaccount_code,
+                ...(platformFeePesewas > 0 ? { transaction_charge: platformFeePesewas } : {}),
+                bearer: 'account'
+            } : {})
         });
 
         const chargeResult = await makePaystackRequest('/transaction/charge_authorization', 'POST', chargePayload);
