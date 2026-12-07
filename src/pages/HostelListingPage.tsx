@@ -155,14 +155,14 @@ export default function HostelListingPage() {
                 setSelectedUniversity(val);
                 setSearchParams(val === 'all' ? {} : { university: val });
               }}
-              className="px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-medium appearance-none cursor-pointer min-w-[200px]"
+              className="w-full sm:w-auto sm:min-w-[200px] px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-medium appearance-none cursor-pointer"
             >
               <option value="all">All Universities ({hostels.length})</option>
               {universities.map(u => (
                 <option key={u.id} value={u.id}>{u.name.split(' ').slice(0, 4).join(' ')}</option>
               ))}
             </select>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <div className="flex items-center bg-gray-100 rounded-xl p-1">
                 <button onClick={() => setViewMode('grid')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'grid' ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>Grid</button>
                 <button onClick={() => setViewMode('map')} className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${viewMode === 'map' ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>Map</button>

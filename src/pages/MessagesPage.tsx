@@ -273,7 +273,7 @@ export default function MessagesPage() {
   const filteredContactsList = getFilteredContacts();
 
   return (
-    <div className="h-[calc(100vh-64px)] bg-gray-50 flex flex-col p-4 sm:p-6 lg:p-8 overflow-hidden">
+    <div className="h-[calc(100dvh-64px)] bg-gray-50 flex flex-col p-2 sm:p-6 lg:p-8 overflow-hidden">
       <div className="max-w-6xl w-full mx-auto flex-1 flex bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden min-h-0">
         
         {/* Sidebar */}
