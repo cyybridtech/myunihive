@@ -8,7 +8,7 @@ const http = require('http');
 
 const VYNFY_API_KEY = process.env.VYNFY_API_KEY || '';
 const VYNFY_SENDER_ID = process.env.VYNFY_SENDER_ID || 'Unihive';
-const VYNFY_API_URL = process.env.VYNFY_API_URL || 'https://api.vynfy.com/v1/sms/send';
+const VYNFY_API_URL = process.env.VYNFY_API_URL || 'https://sms.vynfy.com/api/v1/send';
 
 /**
  * Normalize Ghanaian or international phone numbers into E.164 format (+233XXXXXXXXX)
