@@ -11,7 +11,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { getPool, PAYSTACK_SECRET_KEY } = require('./config');
 const { resolveGhanaBankCode, getBankNameByCode } = require('./paystackBanks');
-const { sendVynfySms } = require('./sendSms');
+const { sendManagerInviteEmail } = require('./sendEmail');
 
 const BASE_APP_URL = process.env.APP_URL || 'https://www.myunihive.com';
 
@@ -85,11 +85,16 @@ async function createInviteForHostel(pool, { hostel_id, hostel_name, email, full
 
     const inviteUrl = `${BASE_APP_URL}/manager-setup?token=${token}`;
 
-    // Best-effort SMS notification if phone is provided
-    if (phone) {
-        const smsText = `UniHive Hostel Manager Invite: Complete your confidential account & payout setup for ${hostel_name || 'your hostel'} here: ${inviteUrl}`;
-        sendVynfySms(phone, smsText).catch((err) => {
-            console.warn('[MANAGER_INVITE] SMS dispatch skipped:', err?.message || err);
+    // Dispatch confidential setup link to both Email and Vynfy SMS
+    if (email || phone) {
+        sendManagerInviteEmail(
+            email ? String(email).trim().toLowerCase() : null,
+            full_name,
+            hostel_name || 'your hostel',
+            inviteUrl,
+            phone || null
+        ).catch((err) => {
+            console.warn('[MANAGER_INVITE] Email/SMS dispatch skipped:', err?.message || err);
         });
     }
 
@@ -110,17 +115,24 @@ async function createHostelInviteHandler(req, res) {
     const pool = getPool();
 
     try {
-        const [hostels] = await pool.execute('SELECT id, name FROM hostels WHERE id = ?', [hostel_id]);
+        const [hostels] = await pool.execute(
+            `SELECT h.id, h.name, u.email as manager_email, u.full_name as manager_name, u.phone as manager_phone
+             FROM hostels h
+             LEFT JOIN users u ON h.manager_id = u.id
+             WHERE h.id = ?`,
+            [hostel_id]
+        );
         if (hostels.length === 0) {
             return res.status(404).json({ status: 'error', message: 'Hostel not found' });
         }
 
+        const h = hostels[0];
         const { inviteUrl, expiresAt } = await createInviteForHostel(pool, {
             hostel_id,
-            hostel_name: hostels[0].name,
-            email,
-            full_name,
-            phone
+            hostel_name: h.name,
+            email: email || h.manager_email,
+            full_name: full_name || h.manager_name,
+            phone: phone || h.manager_phone
         });
 
         return res.json({

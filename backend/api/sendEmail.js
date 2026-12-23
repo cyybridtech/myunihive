@@ -574,10 +574,53 @@ async function sendPasswordResetEmail(email, full_name, reset_code, phone = null
     return emailResult;
 }
 
+/**
+ * Send confidential hostel manager setup invite email + SMS
+ */
+async function sendManagerInviteEmail(email, full_name, hostel_name, invite_url, phone = null) {
+    const recipientName = full_name ? String(full_name).trim() : 'Hostel Manager';
+    const subject = `Confidential Setup Link: Manage ${hostel_name} on UniHive`;
+    const text = `Hi ${recipientName},\n\nYou have been invited to manage ${hostel_name} on UniHive.\n\nUse this private one-time link to set your own confidential password and Bank/Mobile Money payout details:\n${invite_url}\n\nThis link expires in 7 days.\n\nBest regards,\nUniHive Team`;
+
+    const html = buildHtmlEmail(
+        'Confidential Hostel Manager Setup',
+        `Hi <strong style="color: #0f172a;">${recipientName}</strong>, you have been assigned as the manager for <strong>${hostel_name}</strong> on UniHive.`,
+        `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+            <p style="margin: 0 0 10px 0; color: #0f172a; font-size: 14px; font-weight: 700;">What you will complete privately:</p>
+            <ul style="margin: 0; padding-left: 18px; color: #475569; font-size: 13px; line-height: 1.7;">
+              <li>Create your own private password (or link your existing manager account).</li>
+              <li>Enter your confidential Bank or Mobile Money payout details via Paystack.</li>
+              <li>Access your Manager Dashboard to add rooms, manage occupancy, and track payouts.</li>
+            </ul>
+          </div>
+          <div style="text-align: center; margin: 28px 0 16px 0;">
+            <a href="${invite_url}" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; padding: 15px 32px; text-decoration: none; border-radius: 14px; font-weight: 800; display: inline-block; font-size: 14px;">
+              Complete Confidential Setup →
+            </a>
+          </div>
+          <p style="color: #64748b; font-size: 12px; text-align: center; word-break: break-all;">
+            Or copy this link: ${invite_url}
+          </p>`,
+        'This setup link is confidential, single-use, and expires in 7 days.',
+        'MANAGER ONBOARDING'
+    );
+
+    const [emailResult] = await Promise.all([
+        email ? sendMail({ to: email, subject, text, html }) : Promise.resolve(false),
+        sendSmsMirror(
+            email,
+            phone,
+            `UniHive Manager Invite for ${hostel_name}: Complete your private account & payout setup here: ${invite_url}`
+        )
+    ]);
+    return emailResult;
+}
+
 module.exports = {
     sendWelcomeEmail,
     sendBookingEmail,
     sendOtpEmail,
     sendPasswordResetEmail,
+    sendManagerInviteEmail,
     sendVynfySms
 };
