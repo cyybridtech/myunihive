@@ -69,7 +69,7 @@ async function paystackWebhookHandler(req, res) {
 
         const [bookings] = await connection.execute(
             `SELECT b.id, b.user_id, b.room_id, b.hostel_id, b.payment_status, b.status, b.auth_code, b.total_price,
-                    u.email as user_email, u.full_name, u.gender as user_gender,
+                    u.email as user_email, u.phone as user_phone, u.full_name, u.gender as user_gender,
                     r.room_number, r.type as room_type, r.capacity, r.manual_occupancy,
                     h.name as hostel_name, h.manager_id
              FROM bookings b
@@ -193,13 +193,23 @@ async function paystackWebhookHandler(req, res) {
                 );
             }
 
-            // Send confirmation email with check-in code
+            // Send confirmation email & SMS receipt with check-in code
             try {
+                const channel = data.channel === 'mobile_money'
+                    ? `Mobile Money (${data.authorization?.bank || 'MoMo'})`
+                    : data.channel === 'card'
+                    ? `Card (${data.authorization?.card_type || 'Card'} •••• ${data.authorization?.last4 || ''})`.trim()
+                    : (data.channel || 'Paystack');
                 await sendBookingEmail(booking.user_email, booking.full_name, {
                     booking_id: booking.id,
                     hostel_name: booking.hostel_name,
                     room_number: booking.room_number,
-                    auth_code: authCode
+                    room_type: booking.room_type,
+                    auth_code: authCode,
+                    amount_paid: (paidAmount / 100) || Number(booking.total_price || 0),
+                    payment_method: channel,
+                    paystack_reference: reference,
+                    phone: booking.user_phone
                 });
             } catch (emailErr) {
                 console.error('[WEBHOOK] Failed to dispatch confirmation email:', emailErr.message);

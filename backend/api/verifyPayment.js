@@ -36,7 +36,7 @@ async function verifyPaymentHandler(req, res) {
 
         try {
             const [bookings] = await connection.execute(
-                `SELECT b.user_id, b.room_id, b.hostel_id, b.payment_status, b.auth_code, b.total_price, u.email as user_email, u.full_name, u.gender as user_gender, r.room_number, r.type as room_type, h.name as hostel_name, h.manager_id
+                `SELECT b.user_id, b.room_id, b.hostel_id, b.payment_status, b.auth_code, b.total_price, u.email as user_email, u.phone as user_phone, u.full_name, u.gender as user_gender, r.room_number, r.type as room_type, h.name as hostel_name, h.manager_id
                  FROM bookings b
                  JOIN users u ON b.user_id = u.id
                  JOIN rooms r ON b.room_id = r.id
@@ -218,7 +218,24 @@ async function verifyPaymentHandler(req, res) {
             } else {
                 try {
                     if (finalStatus === 'approved') {
-                        await sendBookingEmail(details.user_email, details.full_name, booking_id, details.room_number, details.hostel_name, authCode);
+                        const txData = paystackResult.data || {};
+                        const authData = txData.authorization || {};
+                        const channel = txData.channel === 'mobile_money'
+                            ? `Mobile Money (${authData.bank || 'MoMo'})`
+                            : txData.channel === 'card'
+                            ? `Card (${authData.card_type || 'Card'} •••• ${authData.last4 || ''})`.trim()
+                            : (txData.channel || 'Paystack');
+                        await sendBookingEmail(details.user_email, details.full_name, {
+                            booking_id,
+                            room_number: details.room_number,
+                            room_type: details.room_type,
+                            hostel_name: details.hostel_name,
+                            auth_code: authCode,
+                            amount_paid: (paidAmount / 100) || Number(details.total_price || 0),
+                            payment_method: channel,
+                            paystack_reference: reference,
+                            phone: details.user_phone
+                        });
                     }
                 } catch (err) {
                     console.error('[BOOKING] Booking confirmation email failed:', err && err.message ? err.message : err);

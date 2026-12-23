@@ -30,7 +30,7 @@ async function chargeCardHandler(req, res) {
         const [[bookingRows], [cardRows]] = await Promise.all([
             pool.execute(
                 `SELECT b.id, b.total_price, b.payment_status, b.room_id, b.hostel_id, b.paystack_reference,
-                        u.email as user_email, u.full_name,
+                        u.email as user_email, u.phone as user_phone, u.full_name,
                         r.room_number, r.type as room_type, r.capacity, r.manual_occupancy,
                         h.name as hostel_name, h.subaccount_code, h.platform_fee, h.manager_id
                  FROM bookings b
@@ -145,10 +145,21 @@ async function chargeCardHandler(req, res) {
             await connection.commit();
             connection.release();
 
-            // Send email
+            // Send email & SMS receipt
             if (finalStatus === 'approved' && booking.user_email) {
                 try {
-                    await sendBookingEmail(booking.user_email, booking.full_name, booking_id, booking.room_number, booking.hostel_name, authCode);
+                    const authData = chargeResult.data?.authorization || {};
+                    await sendBookingEmail(booking.user_email, booking.full_name, {
+                        booking_id,
+                        room_number: booking.room_number,
+                        room_type: booking.room_type,
+                        hostel_name: booking.hostel_name,
+                        auth_code: authCode,
+                        amount_paid: Number(booking.total_price || 0),
+                        payment_method: `Saved Card (${authData.card_type || 'Card'} •••• ${authData.last4 || ''})`.trim(),
+                        paystack_reference: reference,
+                        phone: booking.user_phone
+                    });
                 } catch (e) {
                     console.error('Email failed after saved card charge:', e.message);
                 }

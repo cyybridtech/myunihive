@@ -364,40 +364,94 @@ async function sendWelcomeEmail(email, full_name, user_id, phone = null) {
 }
 
 /**
- * Send booking confirmation email with auth code
+ * Send booking confirmation email & detailed SMS payment receipt
  */
-async function sendBookingEmail(email, full_name, booking_id, room_number, hostel_name, auth_code, phone = null) {
-    // Support object payload style used by paystackWebhook.js
+async function sendBookingEmail(email, full_name, booking_id, room_number, hostel_name, auth_code, phone = null, extra = {}) {
+    let detailsObj = extra && typeof extra === 'object' ? { ...extra } : {};
+    // Support object payload style used by paystackWebhook.js and rich callers
     if (booking_id && typeof booking_id === 'object') {
-        const details = booking_id;
-        booking_id = details.booking_id;
-        room_number = details.room_number;
-        hostel_name = details.hostel_name;
-        auth_code = details.auth_code;
-        phone = details.phone || room_number?.phone || phone;
+        detailsObj = { ...booking_id };
+        booking_id = detailsObj.booking_id;
+        room_number = detailsObj.room_number;
+        hostel_name = detailsObj.hostel_name;
+        auth_code = detailsObj.auth_code;
+        phone = detailsObj.phone || phone;
     }
-    const subject = `Booking Confirmed: ${hostel_name} — Check-in Code: ${auth_code}`;
-    const text = `Hi ${full_name},\n\nCongratulations! Your booking at ${hostel_name} is confirmed.\n\nBooking ID: ${booking_id}\nRoom: ${room_number}\nCheck-in Code: ${auth_code}\n\nPresent this code to the manager upon arrival.\n\nBest regards,\nUniHive Team`;
-    
+
+    const roomType = detailsObj.room_type ? ` (${detailsObj.room_type})` : '';
+    const amountNum = detailsObj.amount_paid != null ? Number(detailsObj.amount_paid) : null;
+    const amountText = amountNum != null && !Number.isNaN(amountNum) ? `GHS ${amountNum.toFixed(2)}` : null;
+    const paymentMethod = detailsObj.payment_method || 'Paystack';
+    const paymentRef = detailsObj.paystack_reference || null;
+    const paidDate = detailsObj.paid_at || new Date().toLocaleString('en-GH', {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    const subject = `Payment Receipt & Booking Confirmed: ${hostel_name} — Code: ${auth_code}`;
+    const text = [
+        `Hi ${full_name},`,
+        ``,
+        `Your payment has been received and your booking at ${hostel_name} is confirmed.`,
+        ``,
+        `Student Name: ${full_name}`,
+        `Hostel: ${hostel_name}`,
+        `Room: Room ${room_number}${roomType}`,
+        ...(amountText ? [`Amount Paid: ${amountText}`] : []),
+        `Payment Method: ${paymentMethod}`,
+        ...(paymentRef ? [`Payment Reference: ${paymentRef}`] : []),
+        `Booking ID: #${booking_id}`,
+        `Check-in Code: ${auth_code}`,
+        `Date: ${paidDate}`,
+        ``,
+        `Present your check-in code (${auth_code}) to the hostel manager upon arrival.`,
+        ``,
+        `Best regards,`,
+        `UniHive Team`
+    ].join('\n');
+
     const html = buildHtmlEmail(
-        'Booking Confirmed! 🎉',
-        `Hi <strong style="color: #0f172a;">${full_name}</strong>, your accommodation booking at <strong>${hostel_name}</strong> has been approved and confirmed.`,
+        'Payment Receipt & Booking Confirmed! 🎉',
+        `Hi <strong style="color: #0f172a;">${full_name}</strong>, your payment has been verified and your room at <strong>${hostel_name}</strong> is officially reserved.`,
         `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; padding: 22px; margin-bottom: 24px;">
             <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
-                <td style="padding-bottom: 10px;">
+                <td style="padding-bottom: 12px;">
                   <span style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700;">Hostel Name</span>
                   <p style="margin: 2px 0 0 0; color: #0f172a; font-size: 16px; font-weight: 800;">${hostel_name}</p>
                 </td>
-                <td style="padding-bottom: 10px; text-align: right;">
+                <td style="padding-bottom: 12px; text-align: right;">
                   <span style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700;">Room Allocated</span>
-                  <p style="margin: 2px 0 0 0; color: #d97706; font-size: 16px; font-weight: 800;">Room ${room_number}</p>
+                  <p style="margin: 2px 0 0 0; color: #d97706; font-size: 16px; font-weight: 800;">Room ${room_number}${roomType}</p>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 0; border-top: 1px solid #e2e8f0;">
+                  <span style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700;">Paid By</span>
+                  <p style="margin: 2px 0 0 0; color: #0f172a; font-size: 13px; font-weight: 700;">${full_name}</p>
+                </td>
+                <td style="padding: 10px 0; border-top: 1px solid #e2e8f0; text-align: right;">
+                  <span style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700;">Amount Paid</span>
+                  <p style="margin: 2px 0 0 0; color: #15803d; font-size: 15px; font-weight: 900;">${amountText || 'Paid'}</p>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 0; border-top: 1px solid #e2e8f0;">
+                  <span style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700;">Payment Method</span>
+                  <p style="margin: 2px 0 0 0; color: #475569; font-size: 13px; font-weight: 600;">${paymentMethod}</p>
+                </td>
+                <td style="padding: 10px 0; border-top: 1px solid #e2e8f0; text-align: right;">
+                  <span style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700;">Date</span>
+                  <p style="margin: 2px 0 0 0; color: #475569; font-size: 12px;">${paidDate}</p>
                 </td>
               </tr>
               <tr>
                 <td style="padding-top: 10px; border-top: 1px solid #e2e8f0;">
-                  <span style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700;">Booking Reference</span>
-                  <p style="margin: 2px 0 0 0; color: #475569; font-size: 13px; font-family: monospace;">${booking_id}</p>
+                  <span style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 700;">Booking / Paystack Ref</span>
+                  <p style="margin: 2px 0 0 0; color: #475569; font-size: 12px; font-family: monospace;">#${booking_id}${paymentRef ? ` • ${paymentRef}` : ''}</p>
                 </td>
                 <td style="padding-top: 10px; border-top: 1px solid #e2e8f0; text-align: right;">
                   <span style="background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px; display: inline-block;">
@@ -420,20 +474,28 @@ async function sendBookingEmail(email, full_name, booking_id, room_number, hoste
 
           <div style="text-align: center; margin: 28px 0 12px 0;">
             <a href="${BASE_APP_URL}/dashboard" style="background: #0f172a; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: 700; display: inline-block; font-size: 14px;">
-              View in Student Dashboard →
+              View Receipt in Dashboard →
             </a>
           </div>`,
         'Safe travels and enjoy your stay! Reply to this email if you need check-in assistance.',
-        'CONFIRMED RESERVATION'
+        'PAYMENT RECEIPT'
     );
+
+    const smsLines = [
+        `UniHive Payment Receipt`,
+        `Name: ${full_name}`,
+        `Hostel: ${hostel_name}`,
+        `Room: ${room_number}${roomType}`,
+        ...(amountText ? [`Amount Paid: ${amountText}`] : []),
+        `Method: ${paymentMethod}`,
+        `Check-in Code: ${auth_code}`,
+        `Booking Ref: #${booking_id}${paymentRef ? ` (${paymentRef})` : ''}`,
+        `Present your check-in code at the hostel.`
+    ];
 
     const [emailResult] = await Promise.all([
         sendMail({ to: email, subject, text, html }),
-        sendSmsMirror(
-            email,
-            phone,
-            `UniHive Booking Confirmed! ${hostel_name}, Room ${room_number}. Check-in Code: ${auth_code} (Ref #${booking_id}). Present this code upon arrival.`
-        )
+        sendSmsMirror(email, phone, smsLines.join('\n'))
     ]);
     return emailResult;
 }
