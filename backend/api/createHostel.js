@@ -6,6 +6,7 @@
 
 const { getPool, PAYSTACK_SECRET_KEY } = require('./config');
 const { resolveGhanaBankCode } = require('./paystackBanks');
+const { createInviteForHostel } = require('./managerSetup');
 const https = require('https');
 
 async function createHostelHandler(req, res) {
@@ -17,7 +18,7 @@ async function createHostelHandler(req, res) {
 
     const { name, university_id, address, description, distance_from_campus, price_range, main_image, 
            bank_code, account_number, manager_full_name, manager_email, manager_password, manager_phone, manager_gender,
-           lat, lng, payment_period } = req.body || {};
+           send_manager_invite, lat, lng, payment_period } = req.body || {};
     const user_role = req.role;
     const user_id = req.user_id;
 
@@ -64,30 +65,34 @@ async function createHostelHandler(req, res) {
             }
         }
 
-        // Create hostel manager user if provided, otherwise use current manager account for manager role
+        // Create or reuse hostel manager user if provided, otherwise use current manager account for manager role
         if (isManagerRole) {
             manager_id = user_id;
-        } else if (manager_full_name && manager_email && manager_password) {
-            // Check if manager email exists
+        } else if (manager_email && !send_manager_invite) {
+            const cleanManagerEmail = String(manager_email).trim().toLowerCase();
             const [existing] = await pool.execute(
-                'SELECT id FROM users WHERE email = ?',
-                [manager_email]
+                'SELECT id, role FROM users WHERE LOWER(email) = ? LIMIT 1',
+                [cleanManagerEmail]
             );
 
             if (existing.length > 0) {
-                return res.status(400).json({ status: 'error', message: 'Manager email already exists' });
+                // Allow the same manager email to own/manage multiple hostels
+                manager_id = existing[0].id;
+                if (existing[0].role === 'student') {
+                    await pool.execute("UPDATE users SET role = 'hostel_manager' WHERE id = ?", [manager_id]);
+                }
+            } else if (manager_full_name && manager_password) {
+                const bcrypt = require('bcryptjs');
+                const managerPassword = bcrypt.hashSync(manager_password, 10);
+
+                const [managerResult] = await pool.execute(
+                    `INSERT INTO users (full_name, email, phone, university_id, password, role, gender, created_at) 
+                    VALUES (?, ?, ?, ?, ?, 'hostel_manager', ?, NOW())`,
+                    [manager_full_name, cleanManagerEmail, manager_phone || null, university_id, managerPassword, manager_gender || 'male']
+                );
+
+                manager_id = managerResult.insertId;
             }
-
-            const bcrypt = require('bcryptjs');
-            const managerPassword = bcrypt.hashSync(manager_password, 10);
-
-            const [managerResult] = await pool.execute(
-                `INSERT INTO users (full_name, email, phone, university_id, password, role, gender, created_at) 
-                VALUES (?, ?, ?, ?, ?, 'manager', ?, NOW())`,
-                [manager_full_name, manager_email, manager_phone || null, university_id, managerPassword, manager_gender || 'male']
-            );
-
-            manager_id = managerResult.insertId;
         }
 
         // Generate hostel ID
@@ -169,11 +174,27 @@ async function createHostelHandler(req, res) {
 
         await pool.execute(insertSql, finalVals);
 
+        let invite_url = null;
+        if (!isManagerRole && (send_manager_invite || (!manager_id && (manager_email || manager_phone)))) {
+            try {
+                const inviteRes = await createInviteForHostel(pool, {
+                    hostel_id: id,
+                    hostel_name: name,
+                    email: manager_email,
+                    full_name: manager_full_name,
+                    phone: manager_phone
+                });
+                invite_url = inviteRes.inviteUrl;
+            } catch (inviteErr) {
+                console.warn('[CREATE_HOSTEL] Failed to generate manager invite:', inviteErr.message);
+            }
+        }
 
         res.json({
             status: 'success',
             id: id,
             manager_id: manager_id,
+            invite_url: invite_url,
             paystack: paystack_data,
             subaccount_code: subaccount_code
         });

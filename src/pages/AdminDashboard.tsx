@@ -4,7 +4,7 @@ import {
   Users, Building2, Calendar, CreditCard, Star, BarChart3, Plus, Trash2, 
   CheckCircle, XCircle, Eye, Pencil, GraduationCap, DoorOpen, 
   Search, Bell, X, MapPin, UploadCloud, Check, ShieldCheck, 
-  BedDouble, ArrowUpRight, Zap, Map as MapIcon
+  BedDouble, ArrowUpRight, Zap, Map as MapIcon, Link2, Copy
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
@@ -13,7 +13,7 @@ import {
   deleteHostel as deleteHostelApi, deleteRoom as deleteRoomApi, 
   deleteUniversity as deleteUniversityApi, updateRoom as updateRoomApi, 
   updateHostel as updateHostelApi, updateUniversity as updateUniversityApi,
-  updateRoomOccupancy, uploadImage 
+  updateRoomOccupancy, uploadImage, createHostelInvite
 } from '../api/api.js';
 import type { Hostel, Room, University } from '../data/mockData';
 import Map, { Marker } from 'react-map-gl/mapbox';
@@ -68,6 +68,8 @@ export default function AdminDashboard() {
   const unreadCount = unreadNotifications.length;
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [inviteModalData, setInviteModalData] = useState<{ hostelName: string; url: string } | null>(null);
+  const [copiedInviteUrl, setCopiedInviteUrl] = useState(false);
 
   useEffect(() => {
     refreshData();
@@ -1046,6 +1048,28 @@ export default function AdminDashboard() {
                                 >
                                   <Pencil className="w-4 h-4" />
                                 </button>
+                                {!isManager && (
+                                  <button
+                                    aria-label="Generate manager setup link"
+                                    onClick={async () => {
+                                      try {
+                                        const res: any = await createHostelInvite({ hostel_id: hostel.id });
+                                        if (res?.status === 'success' && res.invite_url) {
+                                          setCopiedInviteUrl(false);
+                                          setInviteModalData({ hostelName: hostel.name, url: res.invite_url });
+                                        } else {
+                                          alert(res?.message || 'Failed to generate manager setup link');
+                                        }
+                                      } catch (err: any) {
+                                        alert(err?.message || 'Error generating link');
+                                      }
+                                    }}
+                                    className="p-2 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                                    title="Generate Confidential Manager Setup Link"
+                                  >
+                                    <Link2 className="w-4 h-4" />
+                                  </button>
+                                )}
                                 {!isManager && (
                                   <button 
                                     aria-label="Delete hostel" 
@@ -2184,6 +2208,58 @@ export default function AdminDashboard() {
                 className="flex-1 py-3 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 rounded-xl text-sm font-bold text-white shadow-md shadow-amber-500/20"
               >
                 {isSavingRoom ? 'Saving...' : 'Save Room'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {inviteModalData && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                  <Link2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-gray-900">Confidential Manager Setup Link</h3>
+                  <p className="text-xs text-gray-500">{inviteModalData.hostelName}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInviteModalData(null)}
+                className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-gray-600 leading-relaxed">
+              Share this private one-time link with the hostel manager. They will set their own password (or link an existing manager account) and enter their confidential Bank/MoMo payout details.
+            </p>
+            <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono text-gray-700 break-all">
+              {inviteModalData.url}
+            </div>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(inviteModalData.url);
+                  setCopiedInviteUrl(true);
+                  setTimeout(() => setCopiedInviteUrl(false), 2000);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Copy className="w-4 h-4" />
+                {copiedInviteUrl ? 'Copied!' : 'Copy Link'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setInviteModalData(null)}
+                className="px-5 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold cursor-pointer"
+              >
+                Done
               </button>
             </div>
           </div>

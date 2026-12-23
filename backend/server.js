@@ -63,6 +63,7 @@ const paystackWebhookHandler = require('./api/paystackWebhook');
 const verifyIdentityHandler = require('./api/verifyIdentity');
 const linkPayoutHandler = require('./api/linkPayout');
 const { getAdminUsersHandler, updateAdminUserHandler } = require('./api/adminUsers');
+const { createHostelInviteHandler, getManagerInviteHandler, completeManagerSetupHandler } = require('./api/managerSetup');
 const auth = require('./api/auth');
 const { getPool, initSchema } = require('./api/config');
 
@@ -244,6 +245,9 @@ app.get('/api/stats', wrapHandler(statsHandler));
 // Hostels
 app.get('/api/getHostels', wrapHandler(getHostelsHandler));
 app.post('/api/hostel/link-payout', wrapHandler(linkPayoutHandler));
+app.post('/api/admin/hostel-invite', wrapHandler(createHostelInviteHandler));
+app.get('/api/manager-setup', wrapHandler(getManagerInviteHandler));
+app.post('/api/manager-setup', authLimiter, wrapHandler(completeManagerSetupHandler));
 
 // Rooms
 app.get('/api/getRooms', wrapHandler(getRoomsHandler));

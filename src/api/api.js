@@ -523,6 +523,26 @@ export const linkHostelPayout = async (payoutData) => {
   });
 };
 
+export const createHostelInvite = async (inviteData) => {
+  return fetchJson(`${BASE_URL}/admin/hostel-invite`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(inviteData)
+  });
+};
+
+export const getManagerInvite = async (token) => {
+  return fetchJson(`${BASE_URL}/manager-setup?token=${encodeURIComponent(token)}`);
+};
+
+export const completeManagerSetup = async (setupData) => {
+  return fetchJson(`${BASE_URL}/manager-setup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(setupData)
+  });
+};
+
 
 export const getAdminUsers = async () => {
   return fetchJson(`${BASE_URL}/admin/users`);

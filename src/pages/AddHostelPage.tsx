@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 import { createHostel, uploadImage } from '../api/api.js';
-import { Building2, X, UploadCloud, MapPin, DollarSign, Image as ImageIcon, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Building2, X, UploadCloud, MapPin, DollarSign, Image as ImageIcon, ArrowLeft, CheckCircle, Copy, Link2, ShieldCheck } from 'lucide-react';
 import Map, { Marker, Layer } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MAPBOX_TOKEN, MAPBOX_SATELLITE_STYLE, OSM_FALLBACK_STYLE } from '../utils/mapConfig';
@@ -13,6 +13,9 @@ export default function AddHostelPage() {
   const { universities, addHostel, refreshData } = useApp();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [useInviteLink, setUseInviteLink] = useState(true);
+  const [generatedInviteUrl, setGeneratedInviteUrl] = useState<string | null>(null);
+  const [copiedInvite, setCopiedInvite] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [suggestions, setSuggestions] = useState<{ id: string; place_name: string; center: [number, number] }[]>([]);
@@ -204,21 +207,26 @@ export default function AddHostelPage() {
         price_range: formData.priceRange,
         main_image,
         gallery: galleryData,
-        bank_code: formData.bankCode,
-        account_number: formData.accountNumber,
+        bank_code: useInviteLink ? '' : formData.bankCode,
+        account_number: useInviteLink ? '' : formData.accountNumber,
         manager_full_name: formData.managerFullName,
         manager_email: formData.managerEmail,
         manager_phone: formData.managerPhone,
-        manager_password: formData.managerPassword,
+        manager_password: useInviteLink ? '' : formData.managerPassword,
+        send_manager_invite: useInviteLink,
         manager_gender: formData.managerGender,
         commission_type: formData.commissionType,
         platform_fee: formData.commissionType === 'flat' ? parseFloat(formData.platformFee) || 0 : 0
       });
 
       if (response.status === 'success') {
-        alert('Hostel created successfully!');
         refreshData();
-        navigate(-1);
+        if (response.invite_url) {
+          setGeneratedInviteUrl(response.invite_url);
+        } else {
+          alert('Hostel created successfully!');
+          navigate(-1);
+        }
       } else {
         alert(response.message || 'Could not create hostel.');
       }
@@ -490,33 +498,64 @@ export default function AddHostelPage() {
               </div>
             </div>
 
-            {/* Hostel Manager Credentials */}
+            {/* Hostel Manager Setup */}
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Hostel Manager Credentials</h2>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <h2 className="text-xl font-bold text-gray-900">Hostel Manager Assignment</h2>
+                <div className="inline-flex rounded-xl bg-gray-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setUseInviteLink(true)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${useInviteLink ? 'bg-amber-500 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                  >
+                    Confidential Setup Link (Recommended)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUseInviteLink(false)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${!useInviteLink ? 'bg-amber-500 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+                  >
+                    Set Credentials Now
+                  </button>
+                </div>
+              </div>
+
               <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 grid sm:grid-cols-2 gap-5">
+                {useInviteLink && (
+                  <div className="sm:col-span-2 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-start gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>
+                      A private one-time link will be generated so the hostel manager can confidentially set their own password (or link an existing manager account) and enter their private Bank/MoMo payout details.
+                    </span>
+                  </div>
+                )}
                 <div className="sm:col-span-2">
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Manager Name</label>
                   <input type="text" value={formData.managerFullName} onChange={e => setFormData({ ...formData, managerFullName: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none" placeholder="Hostel Manager Full Name" />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Manager Email</label>
-                  <input type="email" value={formData.managerEmail} onChange={e => setFormData({ ...formData, managerEmail: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none" placeholder="manager@example.com" />
+                  <input type="email" value={formData.managerEmail} onChange={e => setFormData({ ...formData, managerEmail: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none" placeholder="manager@example.com (reuses existing if registered)" />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Manager Phone</label>
                   <input type="tel" value={formData.managerPhone} onChange={e => setFormData({ ...formData, managerPhone: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none" placeholder="+233 24 123 4567" />
                 </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Manager Password</label>
-                  <input type="password" value={formData.managerPassword} onChange={e => setFormData({ ...formData, managerPassword: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none" placeholder="Create a password" />
-                </div>
+                {!useInviteLink && (
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Manager Password (leave blank if manager email already exists)</label>
+                    <input type="password" value={formData.managerPassword} onChange={e => setFormData({ ...formData, managerPassword: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none" placeholder="Create a password" />
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Payout Details */}
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Payout Details & Paystack Subaccount</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Fee Structure {useInviteLink ? '' : '& Payout Details'}</h2>
               <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 grid sm:grid-cols-2 gap-5">
+                {!useInviteLink && (
+                  <>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Bank Name / MoMo</label>
                   <select value={formData.bankCode} onChange={e => setFormData({ ...formData, bankCode: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none">
@@ -555,6 +594,8 @@ export default function AddHostelPage() {
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Account Number</label>
                   <input type="text" value={formData.accountNumber} onChange={e => setFormData({ ...formData, accountNumber: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none" placeholder="0540000000" />
                 </div>
+                  </>
+                )}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Fee Structure</label>
                   <select value={formData.commissionType} onChange={e => setFormData({ ...formData, commissionType: e.target.value })} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none">
@@ -614,6 +655,51 @@ export default function AddHostelPage() {
           </form>
         </div>
       </div>
+
+      {generatedInviteUrl && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <Link2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">Hostel Published &amp; Manager Link Ready</h3>
+                <p className="text-xs text-gray-500">Send this private setup link to the hostel manager so they can confidentially set their password and payout account.</p>
+              </div>
+            </div>
+
+            <div className="p-3.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono text-gray-700 break-all">
+              {generatedInviteUrl}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(generatedInviteUrl);
+                  setCopiedInvite(true);
+                  setTimeout(() => setCopiedInvite(false), 2000);
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Copy className="w-4 h-4" />
+                {copiedInvite ? 'Copied Link!' : 'Copy Setup Link'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGeneratedInviteUrl(null);
+                  navigate(-1);
+                }}
+                className="py-2.5 px-5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

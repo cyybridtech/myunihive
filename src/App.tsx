@@ -19,6 +19,7 @@ const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const ManagerDashboard = lazy(() => import('./pages/ManagerDashboard'));
+const ManagerSetupPage = lazy(() => import('./pages/ManagerSetupPage'));
 const DebugPage = lazy(() => import('./pages/DebugPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 const AddHostelPage = lazy(() => import('./pages/AddHostelPage'));
@@ -118,6 +119,7 @@ function AppLayout() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/manager-setup" element={<ManagerSetupPage />} />
 
         {/* ✅ FIXED DASHBOARD ROUTE */}
         <Route
