@@ -1,4 +1,6 @@
 const nodemailer = require('nodemailer');
+const { getPool } = require('./config');
+const { sendVynfySms } = require('./sendSms');
 
 const EMAIL_USER = process.env.EMAIL_USER;
 const EMAIL_PASS = process.env.EMAIL_PASS;
@@ -225,9 +227,33 @@ async function sendMail(options) {
 }
 
 /**
+ * Look up a user's phone number by email if not supplied directly, and send an SMS copy via Vynfy.
+ */
+async function sendSmsMirror(email, phone, smsText) {
+    try {
+        let targetPhone = phone;
+        if (!targetPhone && email) {
+            const pool = getPool();
+            const [rows] = await pool.execute(
+                'SELECT phone FROM users WHERE LOWER(email) = ? LIMIT 1',
+                [String(email).trim().toLowerCase()]
+            );
+            targetPhone = rows[0]?.phone || null;
+        }
+        if (!targetPhone) {
+            return { sent: false, reason: 'no_phone_on_file' };
+        }
+        return await sendVynfySms(targetPhone, smsText);
+    } catch (err) {
+        console.warn('[SMS] Mirror lookup/send skipped:', err?.message || err);
+        return { sent: false, reason: 'error' };
+    }
+}
+
+/**
  * Send welcome email to new user
  */
-async function sendWelcomeEmail(email, full_name, user_id) {
+async function sendWelcomeEmail(email, full_name, user_id, phone = null) {
     const firstName = (full_name && full_name.split(' ')[0]) || 'Student';
     const subject = `Welcome to UniHive, ${firstName}! Your Verified Student Account is Ready 🎓`;
     const text = `Hi ${full_name},\n\nWelcome to UniHive! Your student account is active.\n\nAccount ID: ${user_id}\nRegistered Email: ${email}\n\nYou can now browse verified hostels near your university, connect with roommates, and book rooms with zero landlord scams.\n\nVisit: ${BASE_APP_URL}/dashboard\n\nBest regards,\nUniHive Team`;
@@ -326,13 +352,30 @@ async function sendWelcomeEmail(email, full_name, user_id) {
         'ACCOUNT ACTIVATED'
     );
 
-    return sendMail({ to: email, subject, text, html });
+    const [emailResult] = await Promise.all([
+        sendMail({ to: email, subject, text, html }),
+        sendSmsMirror(
+            email,
+            phone,
+            `Welcome to UniHive, ${firstName}! Your student account (#${user_id}) is active. Browse verified hostels at ${BASE_APP_URL}`
+        )
+    ]);
+    return emailResult;
 }
 
 /**
  * Send booking confirmation email with auth code
  */
-async function sendBookingEmail(email, full_name, booking_id, room_number, hostel_name, auth_code) {
+async function sendBookingEmail(email, full_name, booking_id, room_number, hostel_name, auth_code, phone = null) {
+    // Support object payload style used by paystackWebhook.js
+    if (booking_id && typeof booking_id === 'object') {
+        const details = booking_id;
+        booking_id = details.booking_id;
+        room_number = details.room_number;
+        hostel_name = details.hostel_name;
+        auth_code = details.auth_code;
+        phone = details.phone || room_number?.phone || phone;
+    }
     const subject = `Booking Confirmed: ${hostel_name} — Check-in Code: ${auth_code}`;
     const text = `Hi ${full_name},\n\nCongratulations! Your booking at ${hostel_name} is confirmed.\n\nBooking ID: ${booking_id}\nRoom: ${room_number}\nCheck-in Code: ${auth_code}\n\nPresent this code to the manager upon arrival.\n\nBest regards,\nUniHive Team`;
     
@@ -384,13 +427,21 @@ async function sendBookingEmail(email, full_name, booking_id, room_number, hoste
         'CONFIRMED RESERVATION'
     );
 
-    return sendMail({ to: email, subject, text, html });
+    const [emailResult] = await Promise.all([
+        sendMail({ to: email, subject, text, html }),
+        sendSmsMirror(
+            email,
+            phone,
+            `UniHive Booking Confirmed! ${hostel_name}, Room ${room_number}. Check-in Code: ${auth_code} (Ref #${booking_id}). Present this code upon arrival.`
+        )
+    ]);
+    return emailResult;
 }
 
 /**
  * Send OTP Verification email
  */
-async function sendOtpEmail(email, full_name, otp_code) {
+async function sendOtpEmail(email, full_name, otp_code, phone = null) {
     const subject = `${otp_code} is your UniHive verification code`;
     const text = `Hi ${full_name},\n\nYour 6-digit UniHive verification code is: ${otp_code}\n\nThis code expires in 15 minutes.\n\nIf you did not request this, please ignore this email.\n\nBest regards,\nUniHive Student Team`;
     
@@ -413,13 +464,21 @@ async function sendOtpEmail(email, full_name, otp_code) {
         'ACCOUNT VERIFICATION'
     );
 
-    return sendMail({ to: email, subject, text, html });
+    const [emailResult] = await Promise.all([
+        sendMail({ to: email, subject, text, html }),
+        sendSmsMirror(
+            email,
+            phone,
+            `UniHive Verification Code: ${otp_code}. Valid for 15 minutes. Do not share this code.`
+        )
+    ]);
+    return emailResult;
 }
 
 /**
  * Send Password Reset Verification email
  */
-async function sendPasswordResetEmail(email, full_name, reset_code) {
+async function sendPasswordResetEmail(email, full_name, reset_code, phone = null) {
     const subject = `${reset_code} is your UniHive password reset code`;
     const text = `Hi ${full_name},\n\nA password reset request was received for your UniHive account.\n\nYour reset code is: ${reset_code}\n\nThis code expires in 15 minutes.\n\nIf you did not request this, please ignore this message.\n\nBest regards,\nUniHive Support`;
     
@@ -442,12 +501,21 @@ async function sendPasswordResetEmail(email, full_name, reset_code) {
         'SECURITY ALERT'
     );
 
-    return sendMail({ to: email, subject, text, html });
+    const [emailResult] = await Promise.all([
+        sendMail({ to: email, subject, text, html }),
+        sendSmsMirror(
+            email,
+            phone,
+            `UniHive Password Reset Code: ${reset_code}. Expires in 15 minutes. Ignore if you did not request this.`
+        )
+    ]);
+    return emailResult;
 }
 
 module.exports = {
     sendWelcomeEmail,
     sendBookingEmail,
     sendOtpEmail,
-    sendPasswordResetEmail
+    sendPasswordResetEmail,
+    sendVynfySms
 };

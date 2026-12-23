@@ -8,7 +8,7 @@ const { sendOtpEmail } = require('./sendEmail');
 const crypto = require('crypto');
 
 async function requestOtpHandler(req, res) {
-    const { email, full_name, type } = req.body || {};
+    const { email, full_name, type, phone } = req.body || {};
 
     if (!email) {
         return res.status(400).json({ status: 'warn', message: 'Email is required' });
@@ -20,7 +20,7 @@ async function requestOtpHandler(req, res) {
         const normalizedEmail = String(email).trim().toLowerCase();
 
         const [existing] = await pool.execute(
-            'SELECT id, full_name FROM users WHERE email = ?',
+            'SELECT id, full_name, phone FROM users WHERE email = ?',
             [normalizedEmail]
         );
 
@@ -52,10 +52,11 @@ async function requestOtpHandler(req, res) {
 
         const recipientEmail = normalizedEmail;
         const recipientName = full_name ? String(full_name).trim() : (existing[0]?.full_name || 'UniHive Student');
+        const recipientPhone = phone || existing[0]?.phone || null;
 
         let emailSent = false;
         try {
-            emailSent = await sendOtpEmail(recipientEmail, recipientName, otp_code);
+            emailSent = await sendOtpEmail(recipientEmail, recipientName, otp_code, recipientPhone);
         } catch (e) {
             console.error('sendOtpEmail error:', e);
         }

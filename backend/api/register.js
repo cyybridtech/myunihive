@@ -70,7 +70,7 @@ async function registerHandler(req, res) {
 
         // Send welcome email and fail loudly in logs if it doesn’t go out
         try {
-            await sendWelcomeEmail(email, full_name, user_id);
+            await sendWelcomeEmail(email, full_name, user_id, phone);
         } catch (err) {
             console.error('[REGISTER] Welcome email failed:', err && err.message ? err.message : err);
         }
