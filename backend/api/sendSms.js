@@ -59,7 +59,7 @@ async function sendVynfySms(recipientPhone, message) {
         const transport = parsed.protocol === 'http:' ? http : https;
         const payload = JSON.stringify({
             sender,
-            recipient,
+            recipients: [recipient],
             message: String(message).trim()
         });
 
