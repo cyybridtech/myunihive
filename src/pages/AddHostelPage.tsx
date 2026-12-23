@@ -23,7 +23,7 @@ export default function AddHostelPage() {
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
-  const [mapStyle, setMapStyle] = useState<string | object>(MAPBOX_SATELLITE_STYLE);
+  const [mapStyle, setMapStyle] = useState<any>(MAPBOX_SATELLITE_STYLE);
 
   const [formData, setFormData] = useState({
     name: '',

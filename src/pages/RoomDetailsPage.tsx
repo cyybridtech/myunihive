@@ -28,9 +28,10 @@ export default function RoomDetailsPage() {
   useEffect(() => {
     if (room && hostel) {
       const uniName = university ? university.name : "Campus";
-      const title = `${room.name} at ${hostel.name} | UNIHIVE`;
-      const description = `Book the ${room.name} student room at ${hostel.name} near ${uniName}. Capacity: ${room.capacity || 1} student(s). Gender: ${room.gender}. Price: GHS ${room.price}. Vetted and verified accommodation.`;
-      const keywords = `${room.name}, ${hostel.name}, student hostel room, hostel near ${uniName}, unihive, student booking ghana`;
+      const roomLabel = `${room.type}${room.roomNumber ? ` (Room ${room.roomNumber})` : ''}`;
+      const title = `${roomLabel} at ${hostel.name} | UNIHIVE`;
+      const description = `Book the ${roomLabel} student room at ${hostel.name} near ${uniName}. Capacity: ${room.capacity || 1} student(s). Gender: ${room.gender || 'unisex'}. Price: GHS ${room.price}. Vetted and verified accommodation.`;
+      const keywords = `${roomLabel}, ${hostel.name}, student hostel room, hostel near ${uniName}, unihive, student booking ghana`;
       
       updateMetaTags({
         title,
@@ -376,7 +377,7 @@ export default function RoomDetailsPage() {
                 <p className="font-semibold text-gray-900">{university?.name || 'N/A'}</p>
               </div>
             </div>
-            {user?.gender && room.gender !== 'unisex' && user.gender !== room.gender && (
+            {user?.gender && room.gender && room.gender !== 'unisex' && user.gender !== room.gender && (
               <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-900 mb-4">
                 <strong>Gender Restriction:</strong> This room is designated for <span className="capitalize font-semibold">{room.gender}</span> students only. Your profile gender is set to <span className="capitalize font-semibold">{user.gender}</span>.
               </div>
@@ -386,16 +387,16 @@ export default function RoomDetailsPage() {
             )}
             <button
               onClick={handleBookRoom}
-              disabled={!room.available || bookingState === 'processing' || Boolean(user?.gender && room.gender !== 'unisex' && user.gender !== room.gender)}
+              disabled={!room.available || bookingState === 'processing' || Boolean(user?.gender && room.gender && room.gender !== 'unisex' && user.gender !== room.gender)}
               className={`w-full rounded-3xl py-4 text-sm font-bold transition ${
-                room.available && !(user?.gender && room.gender !== 'unisex' && user.gender !== room.gender)
+                room.available && !(user?.gender && room.gender && room.gender !== 'unisex' && user.gender !== room.gender)
                   ? 'bg-amber-500 text-white hover:bg-amber-600 cursor-pointer'
                   : 'bg-gray-200 text-gray-500 cursor-not-allowed'
               }`}
             >
               {bookingState === 'processing'
                 ? 'Processing...'
-                : user?.gender && room.gender !== 'unisex' && user.gender !== room.gender
+                : user?.gender && room.gender && room.gender !== 'unisex' && user.gender !== room.gender
                 ? `${room.gender.charAt(0).toUpperCase() + room.gender.slice(1)} Students Only`
                 : room.available
                 ? 'Book this room'

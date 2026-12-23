@@ -41,7 +41,7 @@ export default function HostelDetailsPage() {
   const [walkingDistance, setWalkingDistance] = useState<string | null>(null);
   const [commuteInfo, setCommuteInfo] = useState<{ distanceKm: string; walkMin: number; driveMin: number } | null>(null);
   const [routeGeometry, setRouteGeometry] = useState<any>(null);
-  const [mapStyle, setMapStyle] = useState<string | object>(MAPBOX_SATELLITE_STYLE);
+  const [mapStyle, setMapStyle] = useState<any>(MAPBOX_SATELLITE_STYLE);
   const mapRef = useRef<any>(null);
   
   const isManagerOrAdmin = user?.role === 'admin' || user?.id === hostel?.managerId;

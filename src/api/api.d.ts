@@ -11,7 +11,7 @@ export interface IdVerificationResponse {
   raw_text: string;
 }
 
-export declare const loginUser: (email: string, password: string) => Promise<any>;
+export declare const loginUser: (email: string, password?: string, otp?: string) => Promise<any>;
 export declare const registerUser: (userData: any) => Promise<any>;
 export declare const requestOtp: (email: string, fullName?: string, type?: 'register' | 'login', phone?: string) => Promise<any>;
 export declare const forgotPassword: (email: string) => Promise<any>;

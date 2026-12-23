@@ -98,7 +98,7 @@ export default function AdminDashboard() {
     lat: null,
     lng: null
   });
-  const [adminMapStyle, setAdminMapStyle] = useState<string | object>(MAPBOX_STREETS_STYLE);
+  const [adminMapStyle, setAdminMapStyle] = useState<any>(MAPBOX_STREETS_STYLE);
 
   // Edit Hostel state
   const [editingHostel, setEditingHostel] = useState<Hostel | null>(null);

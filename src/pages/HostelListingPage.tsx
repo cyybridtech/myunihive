@@ -27,7 +27,7 @@ export default function HostelListingPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [popupInfo, setPopupInfo] = useState<any>(null);
-  const [mapStyle, setMapStyle] = useState<string | object>(MAPBOX_SATELLITE_STYLE);
+  const [mapStyle, setMapStyle] = useState<any>(MAPBOX_SATELLITE_STYLE);
   const mapRef = useRef<any>(null);
 
   const allFacilities = ['WiFi', 'Security', 'Water Tank', 'Study Room', 'Kitchen', 'Laundry', 'Parking', 'Generator', 'AC', 'CCTV', 'Gym', 'Swimming Pool'];
@@ -35,7 +35,7 @@ export default function HostelListingPage() {
   const filtered = useMemo(() => {
     let result = (activeUniversity === 'all' || !activeUniversity)
       ? hostels
-      : hostels.filter(h => String(h.universityId) === String(activeUniversity) || (h.university && String(h.university.id) === String(activeUniversity)));
+      : hostels.filter(h => String(h.universityId) === String(activeUniversity));
 
     // Fallback: if user selected a university param that has no direct matches, but activeUniversity was legacy 'u1'
     if (result.length === 0 && hostels.length > 0 && activeUniversity === 'u1') {

@@ -84,12 +84,10 @@ export default function ManagerSetupPage() {
       });
 
       if (res?.status === 'success') {
-        if (res.token) {
-          localStorage.setItem('unihive_token', res.token);
-        }
         if (res.user) {
-          localStorage.setItem('unihive_user', JSON.stringify(res.user));
-          updateUser(res.user);
+          const userWithToken = { ...res.user, ...(res.token ? { token: res.token } : {}) };
+          localStorage.setItem('user', JSON.stringify(userWithToken));
+          updateUser(userWithToken);
         }
         setSuccessMsg(res.message || 'Manager setup complete! Redirecting to your dashboard...');
         setTimeout(() => {
