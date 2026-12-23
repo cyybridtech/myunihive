@@ -145,7 +145,7 @@ export default function RegisterPage() {
     setOtpLoading(true);
     try {
       const fullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`;
-      const res = await requestOtp(formData.email.trim(), fullName, 'register');
+      const res = await requestOtp(formData.email.trim(), fullName, 'register', formData.phone.trim());
       if (res && res.otp_code) {
         setDevOtpCode(res.otp_code);
       }

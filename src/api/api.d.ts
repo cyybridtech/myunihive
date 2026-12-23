@@ -13,7 +13,7 @@ export interface IdVerificationResponse {
 
 export declare const loginUser: (email: string, password: string) => Promise<any>;
 export declare const registerUser: (userData: any) => Promise<any>;
-export declare const requestOtp: (email: string, fullName?: string, type?: 'register' | 'login') => Promise<any>;
+export declare const requestOtp: (email: string, fullName?: string, type?: 'register' | 'login', phone?: string) => Promise<any>;
 export declare const forgotPassword: (email: string) => Promise<any>;
 export declare const resetPassword: (email: string, otp: string, newPassword: string) => Promise<any>;
 export declare const logoutUser: () => Promise<any>;

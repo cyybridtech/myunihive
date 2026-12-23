@@ -130,11 +130,11 @@ export const loginUser = async (email, password, otp) => {
   });
 };
 
-export const requestOtp = async (email, fullName, type = 'register') => {
+export const requestOtp = async (email, fullName, type = 'register', phone = undefined) => {
   return fetchJson(`${BASE_URL}/request-otp`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, full_name: fullName, type }),
+    body: JSON.stringify({ email, full_name: fullName, type, ...(phone ? { phone } : {}) }),
   });
 };
 
