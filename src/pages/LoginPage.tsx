@@ -26,7 +26,6 @@ export default function LoginPage() {
   const [otpStep, setOtpStep] = useState<'request' | 'verify'>('request');
   const [otpValues, setOtpValues] = useState<string[]>(['', '', '', '', '', '']);
   const [resendTimer, setResendTimer] = useState<number>(0);
-  const [devOtpCode, setDevOtpCode] = useState<string | null>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -97,10 +96,7 @@ export default function LoginPage() {
     setSuccessMessage('');
 
     try {
-      const res = await requestOtp(email.trim(), 'UniHive Student', 'login');
-      if (res && res.otp_code) {
-        setDevOtpCode(res.otp_code);
-      }
+      await requestOtp(email.trim(), 'UniHive Student', 'login');
       setOtpStep('verify');
       setResendTimer(60);
       setSuccessMessage(`We sent a 6-digit verification code to your email (${email})`);

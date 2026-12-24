@@ -34,7 +34,6 @@ export default function RegisterPage() {
   const [otpValues, setOtpValues] = useState<string[]>(['', '', '', '', '', '']);
   const [otpLoading, setOtpLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
-  const [devOtpCode, setDevOtpCode] = useState<string | null>(null);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -145,10 +144,7 @@ export default function RegisterPage() {
     setOtpLoading(true);
     try {
       const fullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`;
-      const res = await requestOtp(formData.email.trim(), fullName, 'register', formData.phone.trim());
-      if (res && res.otp_code) {
-        setDevOtpCode(res.otp_code);
-      }
+      await requestOtp(formData.email.trim(), fullName, 'register', formData.phone.trim());
       setStep('otp');
       setResendTimer(60);
     } catch (err: any) {
@@ -634,31 +630,13 @@ export default function RegisterPage() {
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5 text-left">
                 <Mail className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-amber-900 mb-0.5">Code sent to Email (Not phone SMS)</p>
+                  <p className="font-bold text-amber-900 mb-0.5">Code sent to your Email &amp; Phone SMS</p>
                   <p className="text-amber-800 leading-relaxed">
-                    Check your <strong>Email Inbox</strong> or <strong>Spam/Junk folder</strong> for the 6-digit code. Verification codes are delivered to your email address, not by phone text message.
+                    Check your <strong>Email Inbox</strong> (or Spam/Junk folder) or your <strong>SMS messages</strong> for the 6-digit verification code.
                   </p>
                 </div>
               </div>
 
-              {devOtpCode && (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between text-left">
-                  <div className="flex items-center gap-2 text-xs text-emerald-800">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Testing Code: <strong className="font-mono text-sm tracking-widest text-emerald-900">{devOtpCode}</strong></span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const digits = devOtpCode.split('');
-                      setOtpValues(digits);
-                    }}
-                    className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                  >
-                    Auto-Fill
-                  </button>
-                </div>
-              )}
 
               <div>
                 <label className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-3 block text-center">

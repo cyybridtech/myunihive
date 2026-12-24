@@ -61,13 +61,17 @@ async function requestOtpHandler(req, res) {
             console.error('sendOtpEmail error:', e);
         }
 
+        if (!emailSent) {
+            return res.status(502).json({
+                status: 'error',
+                message: 'Could not deliver verification code. Please verify your email address and try again.'
+            });
+        }
+
         res.json({
             status: 'success',
-            message: emailSent 
-                ? `Verification code sent to ${normalizedEmail}`
-                : `Code generated for ${normalizedEmail}`,
-            email_sent: emailSent,
-            otp_code: process.env.NODE_ENV !== 'production' || !emailSent ? otp_code : undefined
+            message: `Verification code sent to ${normalizedEmail} and your phone`,
+            email_sent: true
         });
 
     } catch (error) {
