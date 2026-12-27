@@ -17,7 +17,6 @@ export default defineConfig({
     Sitemap({
       hostname: "https://www.myunihive.com",
       dynamicRoutes: [
-        "/",
         "/hostels",
         "/terms",
         "/privacy"
