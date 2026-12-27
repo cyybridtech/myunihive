@@ -9,6 +9,7 @@ export default function ForgotPasswordPage() {
     updateMetaTags({
       title: "Reset Your Password | UNIHIVE",
       description: "Recover or reset your UNIHIVE account password to access student accommodation bookings, management dashboard, and secure messages.",
+      robots: "noindex, nofollow",
     });
   }, []);
   const navigate = useNavigate();

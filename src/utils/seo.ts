@@ -11,6 +11,7 @@ export interface MetaConfig {
   image?: string;
   url?: string;
   canonical?: string;
+  robots?: string;
 }
 
 /**
@@ -55,13 +56,14 @@ export function updateMetaTags(config: MetaConfig) {
     if (config.keywords) {
       setMetaTag('name', 'keywords', config.keywords);
     }
+    setMetaTag('name', 'robots', config.robots || 'index, follow');
 
     // 3. Canonical Link Tag
     if (config.canonical) {
       setLinkTag('canonical', config.canonical);
     } else if (config.title) {
-      // Default to current URL if title is changing but no explicit canonical
-      setLinkTag('canonical', window.location.href);
+      const cleanPath = window.location.pathname === '/' ? '/' : window.location.pathname.replace(/\/+$/, '');
+      setLinkTag('canonical', `${siteUrl}${cleanPath}`);
     }
 
     // 4. Open Graph (Facebook / WhatsApp / etc.)

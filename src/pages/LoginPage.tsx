@@ -32,6 +32,7 @@ export default function LoginPage() {
     updateMetaTags({
       title: "Sign In to Your Account | UNIHIVE Ghana",
       description: "Sign in to your UNIHIVE account to search and book verified student hostels near UG, KNUST, UCC, and other major Ghanaian universities.",
+      robots: "noindex, nofollow",
     });
   }, []);
 

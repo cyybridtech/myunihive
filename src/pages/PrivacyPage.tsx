@@ -8,6 +8,8 @@ export default function PrivacyPage() {
     updateMetaTags({
       title: 'Privacy Policy & Account Deletion | UniHive Ghana',
       description: 'Learn how UniHive protects student and hostel manager data, secures Paystack transactions, and processes account deletion requests.',
+      canonical: 'https://www.myunihive.com/privacy',
+      robots: 'index, follow',
     });
     window.scrollTo(0, 0);
   }, []);

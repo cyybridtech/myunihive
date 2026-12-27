@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import ProtectedRoute from './components/ProtectedRoute';
 import InstallPWA from './components/InstallPWA';
 import MaintenancePage from './pages/MaintenancePage';
+import { updateMetaTags } from './utils/seo';
 
 const HostelListingPage = lazy(() => import('./pages/HostelListingPage'));
 const HostelDetailsPage = lazy(() => import('./pages/HostelDetailsPage'));
@@ -34,6 +35,35 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return null;
+}
+
+function NotFoundPage() {
+  useEffect(() => {
+    updateMetaTags({
+      title: 'Page Not Found | UniHive Ghana',
+      robots: 'noindex, nofollow',
+    });
+  }, []);
+
+  return (
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
+      <div className="max-w-md w-full bg-white rounded-3xl border border-gray-200 p-8 text-center shadow-sm space-y-4">
+        <p className="text-sm font-extrabold uppercase tracking-widest text-amber-600">404</p>
+        <h1 className="text-2xl font-extrabold text-gray-900">Page Not Found</h1>
+        <p className="text-sm text-gray-500">
+          The page you are looking for does not exist or may have been moved.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <a href="/" className="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition-colors">
+            Go Home
+          </a>
+          <a href="/hostels?university=all" className="flex-1 py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm transition-colors">
+            Browse Hostels
+          </a>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // 🔥 Role-based dashboard selector
@@ -108,7 +138,7 @@ function AppLayout() {
       }>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/homepage" element={<HomePage />} />
+        <Route path="/homepage" element={<Navigate to="/" replace />} />
 
         <Route path="/hostels" element={<HostelListingPage />} />
         <Route path="/hostels/:id" element={<HostelDetailsPage />} />
@@ -216,6 +246,7 @@ function AppLayout() {
             </ProtectedRoute>
           }
         />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </Suspense>
     </div>

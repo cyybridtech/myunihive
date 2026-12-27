@@ -19,8 +19,6 @@ export default defineConfig({
       dynamicRoutes: [
         "/",
         "/hostels",
-        "/login",
-        "/register",
         "/terms",
         "/privacy"
       ],

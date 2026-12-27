@@ -123,6 +123,8 @@ export default function HostelListingPage() {
       title,
       description,
       keywords,
+      canonical: "https://www.myunihive.com/hostels",
+      robots: "index, follow",
     });
   }, [currentUni, activeUniversity]);
 

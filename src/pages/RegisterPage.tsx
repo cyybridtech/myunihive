@@ -40,6 +40,7 @@ export default function RegisterPage() {
     updateMetaTags({
       title: "Create a Verified Student Account | UNIHIVE Ghana",
       description: "Create your student account on UNIHIVE to find and book secure, vetted student hostels near Legon, KNUST, UCC, and more. Simple booking, guaranteed security.",
+      robots: "noindex, nofollow",
     });
   }, []);
 

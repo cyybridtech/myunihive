@@ -10,6 +10,8 @@ export default function TermsPage() {
     updateMetaTags({
       title: "Terms of Service & Privacy Policy | UNIHIVE",
       description: "Official Terms of Service, User Agreement, and Privacy Policy for UniHive by Cyybrid Technology. Student booking terms, liability disclaimers, and data protection.",
+      canonical: "https://www.myunihive.com/terms",
+      robots: "index, follow",
     });
   }, []);
 

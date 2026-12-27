@@ -68,6 +68,8 @@ export default function HomePage() {
       title: "UNIHIVE | Student Hostel Booking & Accommodation Platform in Ghana",
       description: "Search and book 100% verified student hostels and private rooms in Ghana near UG Legon, KNUST, UCC, and more. Secure reservation, scam-free booking.",
       keywords: "student hostels ghana, unihive, booking student accommodation, hostels near legon, hostels near knust, hostels near ucc, verified student rooms ghana",
+      canonical: "https://www.myunihive.com/",
+      robots: "index, follow",
     });
 
     const schemaData = {

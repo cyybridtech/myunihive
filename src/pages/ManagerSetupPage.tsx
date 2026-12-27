@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { ShieldCheck, Lock, Landmark, Building2, CheckCircle2, AlertCircle, User, Phone, Mail, Eye, EyeOff } from 'lucide-react';
 import { getManagerInvite, completeManagerSetup } from '../api/api.js';
 import { useAuth } from '../context/AuthContext';
+import { updateMetaTags } from '../utils/seo';
 
 export default function ManagerSetupPage() {
   const [searchParams] = useSearchParams();
@@ -30,6 +31,11 @@ export default function ManagerSetupPage() {
   const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
+    updateMetaTags({
+      title: 'Confidential Hostel Manager Setup | UniHive',
+      robots: 'noindex, nofollow',
+    });
+
     if (!token) {
       setInviteError('Missing setup token. Please open the full confidential link sent to you by UniHive Admin.');
       setLoadingInvite(false);
